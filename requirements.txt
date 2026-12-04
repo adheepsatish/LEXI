@@ -1,0 +1,12 @@
+vosk
+sounddevice
+rapidfuzz
+numpy
+opencv-python-headless
+mss
+fastapi
+uvicorn
+websockets
+httpx
+pytest
+opentelemetry-api<1.46

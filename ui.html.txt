@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LEXI — Royal Tournament Voice Arena</title>
+  <link rel="stylesheet" href="/play/play.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Persistent Top Bar -->
+    <header class="top-bar" aria-label="Player status and voice controls">
+      <div class="brand-cluster">
+        <div class="crown-badge" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20">
+            <path fill="currentColor" d="M3 18h18l-1.5-10-4.5 4-3-6-3 6-4.5-4L3 18zm1 2h16v2H4v-2z"/>
+          </svg>
+        </div>
+        <div class="level-block" id="xp-anchor">
+          <div class="level-row">
+            <span class="level-pill" id="player-level">LVL 1</span>
+            <span class="xp-label" id="player-xp-text">0 / 100 XP</span>
+          </div>
+          <div class="xp-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="xp-progressbar">
+            <div class="xp-fill" id="xp-fill" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls-cluster">
+        <div class="streak-pill" id="streak-pill" title="Consecutive accepted commands (+5 XP bonus at 3+)">
+          <span class="streak-icon" aria-hidden="true">&#9733;</span>
+          <span id="streak-count">0</span>
+        </div>
+
+        <button type="button" class="ctrl-btn ctrl-mic" id="btn-mic" aria-pressed="false" title="Toggle voice microphone">
+          <span class="status-dot" id="mic-dot"></span>
+          <span id="mic-label">MIC OFF</span>
+        </button>
+
+        <button type="button" class="ctrl-btn ctrl-pause" id="btn-pause" aria-pressed="false" title="Pause or resume controller">
+          <span id="pause-label">PAUSE</span>
+        </button>
+
+        <span class="mode-badge" id="mode-badge" title="Backend connection mode">OFFLINE</span>
+      </div>
+    </header>
+
+    <!-- Persistent Heard Line + Typed Command Bar -->
+    <section class="heard-strip" aria-label="Voice transcript and command bar">
+      <div class="heard-display" id="heard-display" aria-live="polite">
+        <span class="heard-tag">HEARD</span>
+        <span class="heard-text" id="heard-text">Say a command or tap any button below...</span>
+      </div>
+      <form class="cmd-form" id="cmd-form" autocomplete="off">
+        <label for="cmd-input" class="sr-only">Type a voice command</label>
+        <input
+          type="text"
+          id="cmd-input"
+          class="cmd-input"
+          placeholder="Type command (e.g. hog rider left bridge)..."
+        />
+        <button type="submit" class="cmd-send-btn">SAY</button>
+      </form>
+    </section>
+
+    <!-- Main Screen Viewport -->
+    <main class="screen-stage" id="screen-stage">
+      <!-- SCREEN 1: LOBBY -->
+      <section class="screen is-active" id="screen-lobby" data-screen="lobby" aria-label="Lobby">
+        <div class="arena-hero-banner">
+          <div class="banner-crest" aria-hidden="true">
+            <svg viewBox="0 0 64 64" width="44" height="44">
+              <polygon points="32,4 56,16 52,44 32,60 12,44 8,16" fill="#f6c324" stroke="#161026" stroke-width="4"/>
+              <polygon points="32,12 48,21 45,41 32,52 19,41 16,21" fill="#2563eb"/>
+              <path d="M22 36h20l-2-11-5 5-3-7-3 7-5-5-2 11z" fill="#ffda47"/>
+            </svg>
+          </div>
+          <div class="banner-copy">
+            <span class="arena-tier">ARENA 12 &bull; ROYAL TOURNAMENT</span>
+            <h1 class="chunky-title">LEXI COMMAND</h1>
+          </div>
+          <button type="button" class="trophy-chip" id="btn-achievements" title="View unlocked achievements">
+            <span aria-hidden="true">&#127942;</span>
+            <span id="achievement-counter">0/8</span>
+          </button>
+        </div>
+
+        <!-- Deck Selector 1-5 -->
+        <div class="panel-card">
+          <div class="panel-header">
+            <h2 class="panel-title">BATTLE DECK <span id="active-deck-label">#1</span></h2>
+            <span class="say-hint">Say: "deck one" &ndash; "deck five"</span>
+          </div>
+          <div class="deck-selector-row" role="group" aria-label="Select battle deck">
+            <button type="button" class="deck-tab is-selected" data-deck="1" data-say="deck one">
+              <span class="deck-num">1</span>
+              <span class="say-pill">deck one</span>
+            </button>
+            <button type="button" class="deck-tab" data-deck="2" data-say="deck two">
+              <span class="deck-num">2</span>
+              <span class="say-pill">deck two</span>
+            </button>
+            <button type="button" class="deck-tab" data-deck="3" data-say="deck three">
+              <span class="deck-num">3</span>
+              <span class="say-pill">deck three</span>
+            </button>
+            <button type="button" class="deck-tab" data-deck="4" data-say="deck four">
+              <span class="deck-num">4</span>
+              <span class="say-pill">deck four</span>
+            </button>
+            <button type="button" class="deck-tab" data-deck="5" data-say="deck five">
+              <span class="deck-num">5</span>
+              <span class="say-pill">deck five</span>
+            </button>
+          </div>
+          <div class="lobby-deck-strip" id="lobby-deck-preview" aria-label="Current deck preview"></div>
+        </div>
+
+        <!-- Primary Battle Launchers -->
+        <div class="battle-cta-group">
+          <button type="button" class="btn-royal btn-gold btn-hero" data-say="start battle">
+            <span class="btn-main-label">BATTLE</span>
+            <span class="btn-say-tag">"start battle"</span>
+          </button>
+
+          <div class="sub-mode-row">
+            <button type="button" class="btn-royal btn-blue" data-say="training camp">
+              <span class="btn-main-label">TRAINING CAMP</span>
+              <span class="btn-say-tag">"training camp"</span>
+            </button>
+            <button type="button" class="btn-royal btn-purple" data-say="2v2">
+              <span class="btn-main-label">2V2 DUO</span>
+              <span class="btn-say-tag">"2v2"</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 4 Chest Slots -->
+        <div class="panel-card">
+          <div class="panel-header">
+            <h2 class="panel-title">CHEST SLOTS</h2>
+            <span class="say-hint">Tap or say "open chest 1&ndash;4"</span>
+          </div>
+          <div class="chest-grid">
+            <button type="button" class="chest-slot" data-chest="1" data-say="open chest one">
+              <span class="chest-icon chest-silver" aria-hidden="true"></span>
+              <span class="chest-name">Silver Chest</span>
+              <span class="chest-status" id="chest-status-1">READY</span>
+              <span class="say-pill">open chest one</span>
+            </button>
+            <button type="button" class="chest-slot" data-chest="2" data-say="open chest two">
+              <span class="chest-icon chest-gold" aria-hidden="true"></span>
+              <span class="chest-name">Golden Chest</span>
+              <span class="chest-status" id="chest-status-2">READY</span>
+              <span class="say-pill">open chest two</span>
+            </button>
+            <button type="button" class="chest-slot" data-chest="3" data-say="open chest three">
+              <span class="chest-icon chest-magical" aria-hidden="true"></span>
+              <span class="chest-name">Magical Chest</span>
+              <span class="chest-status" id="chest-status-3">READY</span>
+              <span class="say-pill">open chest three</span>
+            </button>
+            <button type="button" class="chest-slot" data-chest="4" data-say="open chest four">
+              <span class="chest-icon chest-crown" aria-hidden="true"></span>
+              <span class="chest-name">Crown Chest</span>
+              <span class="chest-status" id="chest-status-4">READY</span>
+              <span class="say-pill">open chest four</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Lobby Quick Links -->
+        <div class="lobby-links-grid" role="group" aria-label="Lobby utilities">
+          <button type="button" class="lobby-link-btn" data-drawer="trophy_road">
+            <span class="link-title">Trophy Road</span>
+            <span class="link-sub">3,840 Trophies</span>
+          </button>
+          <button type="button" class="lobby-link-btn" data-drawer="quests">
+            <span class="link-title">Quests</span>
+            <span class="link-sub">2 / 3 Active</span>
+          </button>
+          <button type="button" class="lobby-link-btn" data-drawer="battle_log">
+            <span class="link-title">Battle Log</span>
+            <span class="link-sub">Recent Replays</span>
+          </button>
+          <button type="button" class="lobby-link-btn" data-drawer="settings">
+            <span class="link-title">Settings</span>
+            <span class="link-sub">Voice &amp; Audio</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- SCREEN 2: BATTLE (HERO) -->
+      <section class="screen" id="screen-battle" data-screen="battle" aria-label="Battle Arena">
+        <div class="battle-layout">
+          <div class="arena-column">
+            <!-- Top Battle Utility Bar -->
+            <div class="battle-top-strip">
+              <div class="emote-strip" role="group" aria-label="Battle emotes">
+                <button type="button" class="emote-btn" data-emote="1" data-say="emote one" title="Royal Laugh">
+                  <span>&#128516;</span>
+                  <small>emote one</small>
+                </button>
+                <button type="button" class="emote-btn" data-emote="2" data-say="emote two" title="Thumbs Up">
+                  <span>&#128077;</span>
+                  <small>emote two</small>
+                </button>
+                <button type="button" class="emote-btn" data-emote="3" data-say="emote three" title="Crown Cheer">
+                  <span>&#128081;</span>
+                  <small>emote three</small>
+                </button>
+                <button type="button" class="emote-btn" data-emote="4" data-say="emote four" title="Battle Cry">
+                  <span>&#9876;</span>
+                  <small>emote four</small>
+                </button>
+              </div>
+
+              <button type="button" class="btn-royal btn-red btn-leave" data-say="leave">
+                <span>LEAVE</span>
+                <small>"leave"</small>
+              </button>
+            </div>
+
+            <!-- Portrait Arena Board -->
+            <div class="arena-board" id="arena-board" aria-label="Battlefield with 8 drop zones">
+              <div class="arena-turf"></div>
+              <div class="arena-river" aria-hidden="true"></div>
+              <div class="arena-bridge bridge-left" aria-hidden="true"></div>
+              <div class="arena-bridge bridge-right" aria-hidden="true"></div>
+
+              <!-- Enemy Towers (Red, Top) -->
+              <div class="tower enemy-tower tower-king" style="left: 50%; top: 10%;" aria-label="Enemy King Tower">
+                <span class="tower-cap">K</span>
+              </div>
+              <div class="tower enemy-tower tower-princess" style="left: 22%; top: 22%;" aria-label="Enemy Left Tower">
+                <span class="tower-cap">P</span>
+              </div>
+              <div class="tower enemy-tower tower-princess" style="left: 78%; top: 22%;" aria-label="Enemy Right Tower">
+                <span class="tower-cap">P</span>
+              </div>
+
+              <!-- Player Towers (Blue, Bottom) -->
+              <div class="tower player-tower tower-princess" style="left: 22%; top: 76%;" aria-label="Player Left Tower">
+                <span class="tower-cap">P</span>
+              </div>
+              <div class="tower player-tower tower-princess" style="left: 78%; top: 76%;" aria-label="Player Right Tower">
+                <span class="tower-cap">P</span>
+              </div>
+              <div class="tower player-tower tower-king" style="left: 50%; top: 88%;" aria-label="Player King Tower">
+                <span class="tower-cap">K</span>
+              </div>
+
+              <!-- Dynamic 8 Drop Zones from meta.locations -->
+              <div class="drop-zones-layer" id="drop-zones-layer"></div>
+
+              <!-- Landing / Rejection Markers Layer -->
+              <div class="arena-markers-layer" id="arena-markers-layer"></div>
+
+              <!-- Emote Bubble -->
+              <div class="arena-emote-bubble" id="arena-emote-bubble" hidden></div>
+            </div>
+
+            <!-- 10-Segment Elixir Bar -->
+            <div class="elixir-panel" aria-label="Elixir meter">
+              <div class="elixir-gem-badge" id="elixir-value">?</div>
+              <div class="elixir-segments" id="elixir-segments">
+                <span class="elixir-seg"></span>
+                <span class="elixir-seg"></span>
+                <span class="elixir-seg"></span>
+                <span class="elixir-seg"></span>
+                <span class="elixir-seg"></span>
+                <span class="elixir-seg"></span>
+                <span class="elixir-seg"></span>
+                <span class="elixir-seg"></span>
+                <span class="elixir-seg"></span>
+                <span class="elixir-seg"></span>
+              </div>
+              <span class="elixir-max">/ 10</span>
+            </div>
+
+            <!-- 4-Card Hand -->
+            <div class="hand-tray-wrap">
+              <div class="hand-instruction" id="hand-instruction">
+                Drag a card onto a zone, tap card then zone, or speak "&lt;card&gt; &lt;zone&gt;"
+              </div>
+              <div class="hand-cards" id="battle-hand" role="group" aria-label="Active 4-card hand"></div>
+            </div>
+          </div>
+
+          <!-- Battle Plays Feed -->
+          <aside class="plays-feed-panel" aria-label="Command execution feed">
+            <div class="panel-header">
+              <h2 class="panel-title">PLAYS FEED</h2>
+              <span class="feed-mode-tag" id="feed-latency-mode">LIVE</span>
+            </div>
+            <ul class="plays-list" id="plays-feed-list">
+              <li class="plays-empty">No deployments yet. Speak or drop a card!</li>
+            </ul>
+          </aside>
+        </div>
+      </section>
+
+      <!-- SCREEN 3: RESULTS -->
+      <section class="screen" id="screen-results" data-screen="results" aria-label="Battle Results">
+        <div class="results-card">
+          <span class="results-kicker">MATCH COMPLETE</span>
+          <h1 class="chunky-title" id="results-headline">ROYAL VICTORY</h1>
+
+          <div class="crowns-showcase" id="results-crowns" aria-label="Crowns earned">
+            <div class="crown-slot" data-crown="1">&#128081;</div>
+            <div class="crown-slot" data-crown="2">&#128081;</div>
+            <div class="crown-slot" data-crown="3">&#128081;</div>
+          </div>
+
+          <div class="results-stats-grid">
+            <div class="stat-tile">
+              <span class="stat-label">CARDS PLAYED</span>
+              <span class="stat-value" id="res-cards-played">0</span>
+            </div>
+            <div class="stat-tile">
+              <span class="stat-label">ACCURACY</span>
+              <span class="stat-value" id="res-accuracy">100%</span>
+            </div>
+            <div class="stat-tile">
+              <span class="stat-label">FASTEST LATENCY <em id="res-latency-note"></em></span>
+              <span class="stat-value" id="res-fastest-latency">&mdash;</span>
+            </div>
+            <div class="stat-tile">
+              <span class="stat-label">XP EARNED</span>
+              <span class="stat-value" id="res-xp-earned">+0 XP</span>
+            </div>
+          </div>
+
+          <div class="results-actions">
+            <button type="button" class="btn-royal btn-blue" data-say="okay">
+              <span class="btn-main-label">OK</span>
+              <span class="btn-say-tag">"okay"</span>
+            </button>
+            <button type="button" class="btn-royal btn-gold" data-say="play again">
+              <span class="btn-main-label">PLAY AGAIN</span>
+              <span class="btn-say-tag">"play again"</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 4: CARDS -->
+      <section class="screen" id="screen-cards" data-screen="cards" aria-label="Deck Cards">
+        <div class="panel-card">
+          <div class="panel-header">
+            <div>
+              <h1 class="chunky-title screen-h1">BATTLE DECK</h1>
+              <p class="panel-sub">Say the card name or any nickname below plus a zone during battle.</p>
+            </div>
+            <div class="cards-toolbar">
+              <button type="button" class="btn-royal btn-gold btn-sm" data-say="upgrade card">
+                <span>UPGRADE</span>
+                <small>"upgrade card"</small>
+              </button>
+              <button type="button" class="btn-royal btn-blue btn-sm" data-say="scroll down">
+                <span>SCROLL</span>
+                <small>"scroll down"</small>
+              </button>
+            </div>
+          </div>
+
+          <div class="deck-cards-grid" id="cards-deck-grid"></div>
+        </div>
+      </section>
+
+      <!-- SCREEN 5: SHOP -->
+      <section class="screen" id="screen-shop" data-screen="shop" aria-label="Royal Shop">
+        <div class="panel-card">
+          <div class="panel-header">
+            <div>
+              <h1 class="chunky-title screen-h1">ROYAL SHOP</h1>
+              <p class="panel-sub">Daily tournament showcase</p>
+            </div>
+            <button type="button" class="btn-royal btn-blue btn-sm" data-say="back">
+              <span>BACK</span>
+              <small>"back"</small>
+            </button>
+          </div>
+
+          <div class="voice-lock-banner" role="status">
+            <strong>VOICE BUYING DISABLED:</strong> Purchases are locked out in voice mode to prevent accidental spending.
+          </div>
+
+          <div class="shop-grid">
+            <article class="shop-item is-locked">
+              <span class="shop-badge">DAILY DEAL</span>
+              <h3>Knight's Parchment Pack</h3>
+              <p>50 Rare Card Tokens &bull; Preview Only</p>
+              <span class="shop-price-locked">Buying Disabled</span>
+            </article>
+            <article class="shop-item is-locked">
+              <span class="shop-badge">EMOTE PACK</span>
+              <h3>Royal Crown Taunt</h3>
+              <p>Unlocked via Arena Wins &bull; Preview Only</p>
+              <span class="shop-price-locked">Buying Disabled</span>
+            </article>
+            <article class="shop-item is-locked">
+              <span class="shop-badge">TOURNAMENT CHEST</span>
+              <h3>Grand Champion Vault</h3>
+              <p>Earn via Battle Streak &bull; Preview Only</p>
+              <span class="shop-price-locked">Buying Disabled</span>
+            </article>
+          </div>
+
+          <div class="section-footer-actions">
+            <button type="button" class="btn-royal btn-blue btn-sm" data-say="scroll down">
+              <span>SCROLL DOWN</span>
+              <small>"scroll down"</small>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 6: CLAN -->
+      <section class="screen" id="screen-clan" data-screen="clan" aria-label="Clan Hall">
+        <div class="panel-card">
+          <div class="panel-header">
+            <div>
+              <h1 class="chunky-title screen-h1">ROYAL GUILD</h1>
+              <p class="panel-sub">TAG #LEXI01 &bull; 48/50 MEMBERS ONLINE</p>
+            </div>
+            <button type="button" class="btn-royal btn-gold" data-say="friendly battle">
+              <span class="btn-main-label">FRIENDLY BATTLE</span>
+              <span class="btn-say-tag">"friendly battle"</span>
+            </button>
+          </div>
+
+          <div class="clan-chat-box" aria-label="Clan chat">
+            <div class="chat-msg">
+              <span class="chat-author">Commander Aria:</span>
+              <span>Ready for voice scrims! Say <strong>"friendly battle"</strong> to jump in.</span>
+            </div>
+            <div class="chat-msg">
+              <span class="chat-author">Sir Valor:</span>
+              <span>Tip: <strong>"hog rider left bridge"</strong> into <strong>"fireball middle"</strong> melts pushes.</span>
+            </div>
+            <div class="chat-msg is-system">
+              <span class="chat-author">LEXI Herald:</span>
+              <span>Clan tournament rules active &mdash; all cards standardized to Tournament Level 11.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 7: EVENTS -->
+      <section class="screen" id="screen-events" data-screen="events" aria-label="Special Events">
+        <div class="panel-card">
+          <div class="panel-header">
+            <div>
+              <h1 class="chunky-title screen-h1">SPECIAL EVENTS</h1>
+              <p class="panel-sub">Limited-time voice arena challenges</p>
+            </div>
+          </div>
+
+          <div class="events-grid">
+            <article class="event-banner event-party">
+              <span class="event-tag">DOUBLE ELIXIR</span>
+              <h2>Royal Party Mode</h2>
+              <p>Fast-paced elixir surge! Chain back-to-back voice combos to build a 10x streak.</p>
+              <button type="button" class="btn-royal btn-gold" data-say="party mode">
+                <span class="btn-main-label">PLAY PARTY</span>
+                <span class="btn-say-tag">"party mode"</span>
+              </button>
+            </article>
+
+            <article class="event-banner event-2v2">
+              <span class="event-tag">CO-OP ARENA</span>
+              <h2>2v2 Tag Team</h2>
+              <p>Team up in duo lanes and coordinate bridge pushes hands-free.</p>
+              <button type="button" class="btn-royal btn-purple" data-say="2v2">
+                <span class="btn-main-label">PLAY 2V2</span>
+                <span class="btn-say-tag">"2v2"</span>
+              </button>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Persistent 5 Bottom Tabs -->
+    <nav class="bottom-tabs" aria-label="Primary navigation tabs">
+      <button type="button" class="nav-tab" data-tab="shop" data-say="shop">
+        <span class="tab-icon" aria-hidden="true">&#128722;</span>
+        <span class="tab-name">Shop</span>
+        <span class="tab-say">shop</span>
+      </button>
+      <button type="button" class="nav-tab" data-tab="cards" data-say="cards">
+        <span class="tab-icon" aria-hidden="true">&#127183;</span>
+        <span class="tab-name">Cards</span>
+        <span class="tab-say">cards</span>
+      </button>
+      <button type="button" class="nav-tab is-active" data-tab="lobby" data-say="home">
+        <span class="tab-icon" aria-hidden="true">&#9876;</span>
+        <span class="tab-name">Battle</span>
+        <span class="tab-say">home</span>
+      </button>
+      <button type="button" class="nav-tab" data-tab="clan" data-say="clan">
+        <span class="tab-icon" aria-hidden="true">&#128737;</span>
+        <span class="tab-name">Clan</span>
+        <span class="tab-say">clan</span>
+      </button>
+      <button type="button" class="nav-tab" data-tab="events" data-say="events">
+        <span class="tab-icon" aria-hidden="true">&#127942;</span>
+        <span class="tab-name">Events</span>
+        <span class="tab-say">events</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Info / Achievements Modal Drawer -->
+  <div class="modal-backdrop" id="info-modal" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-head">
+        <h2 class="chunky-title modal-h2" id="modal-title">DETAILS</h2>
+        <button type="button" class="btn-royal btn-red btn-sm" id="btn-modal-close" data-say="close">
+          <span>CLOSE</span>
+          <small>"close"</small>
+        </button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Toast Stack (Max 3 Visible) -->
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+
+  <!-- Floating Drag Ghost -->
+  <div class="drag-ghost" id="drag-ghost" hidden></div>
+
+  <script src="/play/play.js"></script>
+</body>
+</html>

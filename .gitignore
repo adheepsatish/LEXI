@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.cache/
+.venv*/
+venv/
+models/
+logs/
+*.log
+calibration/
+calibration*.json
+speaker_profile*.json
+node_modules/
+.env
