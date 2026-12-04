@@ -1,0 +1,83 @@
+.lexi-intro {
+  position:fixed;
+  inset:0;
+  z-index:1000;
+  display:grid;
+  place-items:center;
+  background:radial-gradient(ellipse at 50% 59%,#223d75 0,#101c37 48%,#090f23 90%);
+  animation:intro-out 1.42s both;
+  isolation:isolate;
+}
+
+.intro-word {
+  position:relative;
+  display:inline-block;
+  color:transparent;
+  font:italic 950 clamp(84px,17vw,190px)/1 system-ui,sans-serif;
+  letter-spacing:-.09em;
+  padding:.06em .13em .11em .03em;
+  background:linear-gradient(112deg,#d39e49 16%,#fbe5ad 38%,#fffbe1 46%,#fff 49%,#ebc06c 54%,#ecce84 72%);
+  background-size:320% 100%;
+  background-clip:text;
+  -webkit-background-clip:text;
+  filter:drop-shadow(0 5px 0 #61482b);
+  animation:glitter-once .9s ease-in-out both;
+}
+
+.intro-star {
+  position:absolute;
+  top:.02em;
+  right:.06em;
+  width:.23em;
+  height:.23em;
+  background:#fff8d3;
+  clip-path:polygon(50% 0,61% 38%,100% 50%,61% 59%,50% 100%,40% 61%,0 50%,39% 40%);
+  animation:spark-once 1s both;
+}
+
+.intro-skip {
+  position:absolute;
+  bottom:7vh;
+  padding:12px 20px;
+  border:1px solid #8195b3;
+  border-radius:6px;
+  background:#152542;
+  color:#fff;
+  font:600 14px system-ui;
+}
+
+@keyframes glitter-once {
+  from {
+    background-position:90% 50%;
+  }
+  to {
+    background-position:0% 50%;
+  }
+}
+
+@keyframes spark-once {
+  0%,32%,100% {
+    transform:scale(0);
+  }
+  61% {
+    transform:scale(1.3);
+  }
+}
+
+@keyframes intro-out {
+  0%,79% {
+    opacity:1;
+  }
+  100% {
+    opacity:0;
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  .lexi-intro,.intro-word,.intro-star {
+    animation:none;
+  }
+  .intro-star {
+    display:none;
+  }
+}

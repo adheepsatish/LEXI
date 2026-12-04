@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LEXI · Controller</title>
+<link rel="stylesheet" href="/play/console.css"><link rel="stylesheet" href="/play/intro.css">
+<script defer src="/play/client.js"></script><script defer src="/controller-demo.js"></script>
+</head>
+<body>
+<header class="mast"><div class="mast-inner">
+<a class="brand" href="/" aria-label="LEXI controller"><span class="crest" aria-hidden="true">L</span>LEXI</a>
+<nav aria-label="Views"><a class="active" href="/" aria-current="page">Controller</a><a href="/play">Arena</a><a href="/?overlay=1">Overlay</a></nav>
+<span class="connection" id="connection" role="status">Connecting</span>
+</div></header>
+<main class="console">
+<section class="hero"><div class="hero-copy"><span class="eyebrow">ROYAL TOURNAMENT</span><h1>Command<br><em>center.</em></h1><a class="gold-button" href="/play">Enter the arena <span aria-hidden="true">↗</span></a></div><img src="/play/royal-keep.webp" alt="An illustrated blue-roofed citadel above a checkered river arena"></section>
+<div class="console-grid">
+<section class="panel live-panel"><div class="panel-head"><h2>Controller</h2><span id="mode" class="chip">Connecting</span></div>
+<div class="indicator-row"><span>Microphone</span><strong id="mic-status">—</strong></div>
+<div class="indicator-row"><span>Execution</span><strong id="execution">—</strong></div>
+<div class="indicator-row"><span>Vision refresh</span><strong id="vision-refresh">—</strong></div>
+<div class="buttons"><button id="mic" disabled>Start mic</button><button id="pause" disabled>Pause</button></div>
+<p class="error" id="voice-error" role="status"></p>
+<p class="error" id="vision-error" role="status"></p>
+</section>
+<section class="panel command-panel"><div class="panel-head"><h2>Command line</h2><span class="key" aria-hidden="true">↵</span></div>
+<form id="command-form"><label for="command">Type a spoken phrase</label><div class="input-row"><input id="command" placeholder="Valk middle, then fireball right bridge" required maxlength="500"><button class="send">Send</button></div></form>
+<output id="reply" aria-live="polite">Ready for a command.</output>
+</section>
+<section class="panel hand-panel"><div class="panel-head"><h2>Current hand</h2><span id="elixir" class="gem">◆ — / 10</span></div><div id="hand" class="hand"></div><p id="screen"></p></section>
+<section class="panel history-panel"><div class="panel-head"><h2>Plays feed</h2><span id="timing" class="chip"></span></div><ol id="history"></ol></section>
+</div>
+</main>
+<aside id="overlay" hidden aria-label="Controller overlay"><a href="/">← Controller</a><strong id="overlay-mode"></strong><p id="overlay-heard"></p><p id="overlay-latest"></p></aside>
+</body></html>
