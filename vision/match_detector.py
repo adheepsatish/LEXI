@@ -5,9 +5,12 @@ from .screen_capture import CalibrationError, crop
 
 
 class MatchDetector:
+    required = {"lobby", "match", "results"}
+    screens = required | {"cards", "shop", "clan", "events"}
+
     def __init__(self, regions, reference_dir):
         self.regions = regions
-        if set(regions) != {"lobby", "match", "results"}:
+        if not self.required <= set(regions) <= self.screens:
             raise CalibrationError("Calibrate lobby, match and results screen anchors")
         self.examples = {name: {name: [feature(load_image(Path(reference_dir) / f"{name}.png"))]}
                          for name in regions}
