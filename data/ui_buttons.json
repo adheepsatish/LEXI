@@ -1,0 +1,62 @@
+{
+  "start_battle": null,
+  "training_camp": null,
+  "party_mode": null,
+  "mode_2v2": null,
+  "friendly_battle": null,
+  "tab_shop": null,
+  "tab_cards": null,
+  "tab_home": null,
+  "tab_clan": null,
+  "tab_events": null,
+  "select_deck": [
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  "select_chest": [
+    null,
+    null,
+    null,
+    null
+  ],
+  "open_chest": [
+    null,
+    null,
+    null,
+    null
+  ],
+  "collect_reward": null,
+  "skip": null,
+  "upgrade_card": null,
+  "card_info": null,
+  "confirm": null,
+  "close": null,
+  "back": null,
+  "ok": null,
+  "play_again": null,
+  "leave": null,
+  "emote": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  "scroll_up": null,
+  "scroll_down": null,
+  "scroll_left": null,
+  "scroll_right": null,
+  "open_settings": null,
+  "open_profile": null,
+  "open_trophy_road": null,
+  "open_quests": null,
+  "open_chat": null,
+  "open_battle_log": null,
+  "open_leaderboard": null
+}

@@ -1,0 +1,66 @@
+{
+  "patterns": {
+    "deploy": [
+      "CARD LOCATION"
+    ],
+    "ui": [
+      "UI",
+      "UI NUMBER"
+    ]
+  },
+  "separators": [
+    "then",
+    "and",
+    "next",
+    "also",
+    "after"
+  ],
+  "controls": {
+    "pause": "pause",
+    "cancel": "pause",
+    "stop": "pause",
+    "resume": "resume"
+  },
+  "fillers": [
+    "drop",
+    "play",
+    "put",
+    "deploy",
+    "the",
+    "in",
+    "on",
+    "at",
+    "to",
+    "please",
+    "open",
+    "tap",
+    "my",
+    "a"
+  ],
+  "numbers": {
+    "one": 1,
+    "two": 2,
+    "three": 3,
+    "four": 4,
+    "five": 5,
+    "six": 6,
+    "seven": 7,
+    "eight": 8,
+    "first": 1,
+    "second": 2,
+    "third": 3,
+    "fourth": 4,
+    "fifth": 5
+  },
+  "mishears": {
+    "walk": "valk",
+    "hug": "hog",
+    "night": "knight",
+    "spirits": "spirit",
+    "cannons": "cannon",
+    "hogs": "hog",
+    "giants": "giant",
+    "knights": "knight",
+    "minion": "minions"
+  }
+}
