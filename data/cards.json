@@ -1,0 +1,72 @@
+{
+  "valkyrie": {
+    "cost": 4,
+    "type": "troop",
+    "say": "valkyrie"
+  },
+  "fireball": {
+    "cost": 4,
+    "type": "spell",
+    "say": "fireball"
+  },
+  "hog_rider": {
+    "cost": 4,
+    "type": "troop",
+    "say": "hog rider"
+  },
+  "musketeer": {
+    "cost": 4,
+    "type": "troop",
+    "say": "musketeer"
+  },
+  "the_log": {
+    "cost": 2,
+    "type": "spell",
+    "say": "the log"
+  },
+  "skeletons": {
+    "cost": 1,
+    "type": "troop",
+    "say": "skeletons"
+  },
+  "ice_spirit": {
+    "cost": 1,
+    "type": "troop",
+    "say": "ice spirit"
+  },
+  "cannon": {
+    "cost": 3,
+    "type": "building",
+    "say": "cannon"
+  },
+  "knight": {
+    "cost": 3,
+    "type": "troop",
+    "say": "knight"
+  },
+  "giant": {
+    "cost": 5,
+    "type": "troop",
+    "say": "giant"
+  },
+  "arrows": {
+    "cost": 3,
+    "type": "spell",
+    "say": "arrows"
+  },
+  "zap": {
+    "cost": 2,
+    "type": "spell",
+    "say": "zap"
+  },
+  "minions": {
+    "cost": 3,
+    "type": "troop",
+    "say": "minions"
+  },
+  "mini_pekka": {
+    "cost": 4,
+    "type": "troop",
+    "say": "mini pekka"
+  }
+}

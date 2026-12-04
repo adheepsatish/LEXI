@@ -1,0 +1,480 @@
+{
+  "start_battle": {
+    "aliases": [
+      "start battle",
+      "battle"
+    ],
+    "number": "none",
+    "screens": [
+      "lobby"
+    ],
+    "max_number": null
+  },
+  "training_camp": {
+    "aliases": [
+      "training camp",
+      "training"
+    ],
+    "number": "none",
+    "screens": [
+      "lobby"
+    ],
+    "max_number": null
+  },
+  "party_mode": {
+    "aliases": [
+      "party mode",
+      "party"
+    ],
+    "number": "none",
+    "screens": [
+      "lobby",
+      "events"
+    ],
+    "max_number": null
+  },
+  "mode_2v2": {
+    "aliases": [
+      "two versus two",
+      "two v two"
+    ],
+    "number": "none",
+    "screens": [
+      "lobby",
+      "events"
+    ],
+    "max_number": null
+  },
+  "friendly_battle": {
+    "aliases": [
+      "friendly battle"
+    ],
+    "number": "none",
+    "screens": [
+      "clan",
+      "lobby"
+    ],
+    "max_number": null
+  },
+  "tab_shop": {
+    "aliases": [
+      "shop",
+      "shop tab"
+    ],
+    "number": "none",
+    "screens": [
+      "lobby",
+      "cards",
+      "shop",
+      "clan",
+      "events"
+    ],
+    "max_number": null
+  },
+  "tab_cards": {
+    "aliases": [
+      "cards",
+      "cards tab"
+    ],
+    "number": "none",
+    "screens": [
+      "lobby",
+      "cards",
+      "shop",
+      "clan",
+      "events"
+    ],
+    "max_number": null
+  },
+  "tab_home": {
+    "aliases": [
+      "home",
+      "home tab"
+    ],
+    "number": "none",
+    "screens": [
+      "lobby",
+      "cards",
+      "shop",
+      "clan",
+      "events"
+    ],
+    "max_number": null
+  },
+  "tab_clan": {
+    "aliases": [
+      "clan",
+      "clan tab"
+    ],
+    "number": "none",
+    "screens": [
+      "lobby",
+      "cards",
+      "shop",
+      "clan",
+      "events"
+    ],
+    "max_number": null
+  },
+  "tab_events": {
+    "aliases": [
+      "events",
+      "events tab"
+    ],
+    "number": "none",
+    "screens": [
+      "lobby",
+      "cards",
+      "shop",
+      "clan",
+      "events"
+    ],
+    "max_number": null
+  },
+  "select_deck": {
+    "aliases": [
+      "deck",
+      "select deck"
+    ],
+    "number": "required",
+    "screens": [
+      "lobby",
+      "cards"
+    ],
+    "max_number": 5
+  },
+  "select_chest": {
+    "aliases": [
+      "chest",
+      "select chest"
+    ],
+    "number": "required",
+    "screens": [
+      "lobby"
+    ],
+    "max_number": 4
+  },
+  "open_chest": {
+    "aliases": [
+      "open chest"
+    ],
+    "number": "optional",
+    "screens": [
+      "lobby"
+    ],
+    "max_number": 4
+  },
+  "collect_reward": {
+    "aliases": [
+      "collect reward",
+      "collect"
+    ],
+    "number": "none",
+    "screens": [
+      "lobby",
+      "events"
+    ],
+    "max_number": null
+  },
+  "skip": {
+    "aliases": [
+      "skip"
+    ],
+    "number": "none",
+    "screens": [
+      "lobby",
+      "cards",
+      "shop",
+      "clan",
+      "events",
+      "match",
+      "results"
+    ],
+    "max_number": null
+  },
+  "upgrade_card": {
+    "aliases": [
+      "upgrade card"
+    ],
+    "number": "none",
+    "screens": [
+      "cards"
+    ],
+    "max_number": null
+  },
+  "card_info": {
+    "aliases": [
+      "card info"
+    ],
+    "number": "none",
+    "screens": [
+      "cards"
+    ],
+    "max_number": null
+  },
+  "confirm": {
+    "aliases": [
+      "confirm"
+    ],
+    "number": "none",
+    "screens": [
+      "lobby",
+      "cards",
+      "shop",
+      "clan",
+      "events",
+      "match",
+      "results"
+    ],
+    "max_number": null
+  },
+  "close": {
+    "aliases": [
+      "close"
+    ],
+    "number": "none",
+    "screens": [
+      "lobby",
+      "cards",
+      "shop",
+      "clan",
+      "events",
+      "match",
+      "results"
+    ],
+    "max_number": null
+  },
+  "back": {
+    "aliases": [
+      "back"
+    ],
+    "number": "none",
+    "screens": [
+      "lobby",
+      "cards",
+      "shop",
+      "clan",
+      "events",
+      "match",
+      "results"
+    ],
+    "max_number": null
+  },
+  "ok": {
+    "aliases": [
+      "okay",
+      "ok"
+    ],
+    "number": "none",
+    "screens": [
+      "lobby",
+      "cards",
+      "shop",
+      "clan",
+      "events",
+      "match",
+      "results"
+    ],
+    "max_number": null
+  },
+  "play_again": {
+    "aliases": [
+      "play again"
+    ],
+    "number": "none",
+    "screens": [
+      "results"
+    ],
+    "max_number": null
+  },
+  "leave": {
+    "aliases": [
+      "leave",
+      "leave battle"
+    ],
+    "number": "none",
+    "screens": [
+      "match"
+    ],
+    "max_number": null
+  },
+  "emote": {
+    "aliases": [
+      "emote"
+    ],
+    "number": "required",
+    "screens": [
+      "match"
+    ],
+    "max_number": 8
+  },
+  "scroll_up": {
+    "aliases": [
+      "scroll up"
+    ],
+    "number": "none",
+    "screens": [
+      "lobby",
+      "cards",
+      "shop",
+      "clan",
+      "events",
+      "match",
+      "results"
+    ],
+    "max_number": null
+  },
+  "scroll_down": {
+    "aliases": [
+      "scroll down"
+    ],
+    "number": "none",
+    "screens": [
+      "lobby",
+      "cards",
+      "shop",
+      "clan",
+      "events",
+      "match",
+      "results"
+    ],
+    "max_number": null
+  },
+  "scroll_left": {
+    "aliases": [
+      "scroll left"
+    ],
+    "number": "none",
+    "screens": [
+      "lobby",
+      "cards",
+      "shop",
+      "clan",
+      "events",
+      "match",
+      "results"
+    ],
+    "max_number": null
+  },
+  "scroll_right": {
+    "aliases": [
+      "scroll right"
+    ],
+    "number": "none",
+    "screens": [
+      "lobby",
+      "cards",
+      "shop",
+      "clan",
+      "events",
+      "match",
+      "results"
+    ],
+    "max_number": null
+  },
+  "open_settings": {
+    "aliases": [
+      "open settings",
+      "settings"
+    ],
+    "number": "none",
+    "screens": [
+      "lobby",
+      "cards",
+      "shop",
+      "clan",
+      "events"
+    ],
+    "max_number": null
+  },
+  "open_profile": {
+    "aliases": [
+      "open profile",
+      "profile"
+    ],
+    "number": "none",
+    "screens": [
+      "lobby",
+      "cards",
+      "shop",
+      "clan",
+      "events"
+    ],
+    "max_number": null
+  },
+  "open_trophy_road": {
+    "aliases": [
+      "open trophy road",
+      "trophy road"
+    ],
+    "number": "none",
+    "screens": [
+      "lobby",
+      "cards",
+      "shop",
+      "clan",
+      "events"
+    ],
+    "max_number": null
+  },
+  "open_quests": {
+    "aliases": [
+      "open quests",
+      "quests"
+    ],
+    "number": "none",
+    "screens": [
+      "lobby",
+      "cards",
+      "shop",
+      "clan",
+      "events"
+    ],
+    "max_number": null
+  },
+  "open_chat": {
+    "aliases": [
+      "open chat",
+      "chat"
+    ],
+    "number": "none",
+    "screens": [
+      "lobby",
+      "cards",
+      "shop",
+      "clan",
+      "events"
+    ],
+    "max_number": null
+  },
+  "open_battle_log": {
+    "aliases": [
+      "open battle log",
+      "battle log"
+    ],
+    "number": "none",
+    "screens": [
+      "lobby",
+      "cards",
+      "shop",
+      "clan",
+      "events"
+    ],
+    "max_number": null
+  },
+  "open_leaderboard": {
+    "aliases": [
+      "open leaderboard",
+      "leaderboard"
+    ],
+    "number": "none",
+    "screens": [
+      "lobby",
+      "cards",
+      "shop",
+      "clan",
+      "events"
+    ],
+    "max_number": null
+  }
+}

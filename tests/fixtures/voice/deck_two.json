@@ -1,0 +1,6 @@
+{
+  "text": "deck two",
+  "source": "synthetic, rendered locally with Microsoft Speech API",
+  "action": "select_deck",
+  "number": 2
+}
