@@ -19,6 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from config import DATA_DIR, ROOT
 from core.game_state import GameStateStore
 from vision.elixir_detector import ElixirDetector
+from vision.match_detector import MatchDetector
 from vision.screen_capture import Bounds, CalibrationError, ScreenCapture, crop, window_bounds
 from vision.vision_service import VisionService
 
@@ -174,12 +175,20 @@ def configure(args):
             buttons = document["ui_buttons"]
             defaults = read_json(DATA_DIR / "ui_buttons.json")
             numbered = isinstance(defaults[args.name], list)
-            if numbered and (args.number is None or not 1 <= args.number <= len(defaults[args.name])):
+            optional = read_json(DATA_DIR / "ui_actions.json")[args.name]["number"] == "optional"
+            if numbered and not (args.number is None and optional) and (
+                    args.number is None or not 1 <= args.number <= len(defaults[args.name])):
                 raise CalibrationError(f"Choose a button number from 1 to {len(defaults[args.name])}")
             if not numbered and args.number is not None:
                 raise CalibrationError("This button has no number")
             point = picker.select(f"Tap location for {args.name}")
-            if numbered:
+            if optional:
+                prior = buttons[args.name]
+                if isinstance(prior, list):
+                    prior = {str(i): p for i, p in enumerate(prior, 1)}
+                prior["default" if args.number is None else str(args.number)] = point
+                buttons[args.name] = prior
+            elif numbered:
                 buttons[args.name][args.number-1] = point
             else:
                 buttons[args.name] = point
@@ -201,7 +210,7 @@ def main():
     init.add_argument("--serial", required=True)
     init.add_argument("--title", default="LEXI Mirror", help="Exact scrcpy window title")
     screen = subs.add_parser("screen")
-    screen.add_argument("name", choices=["lobby","match","results"])
+    screen.add_argument("name", choices=sorted(MatchDetector.screens))
     card = subs.add_parser("card")
     card.add_argument("name", choices=read_json(DATA_DIR / "deck.json"))
     card.add_argument("slot", type=int, choices=range(1,5))

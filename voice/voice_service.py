@@ -210,6 +210,9 @@ class VoiceService:
             try:
                 if mic:
                     mic.close()
+            except Exception as exc:
+                self.error = str(exc) or type(exc).__name__
+                self._event("error", message=self.error)
             finally:
                 self._ready.set()
 
