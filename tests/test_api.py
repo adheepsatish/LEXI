@@ -22,13 +22,15 @@ def test_ordered_handoff_ws_reconnect_and_pause():
             assert response.status_code == 200
             assert len(response.json()["ui_results"]) == 2
             assert len(response.json()["card_ids"]) == 2
+            assert response.json()["queued"]
             deadline = monotonic() + 2
             while monotonic() < deadline:
                 data = socket.receive_json()
-                if len(data["history"]) == 6:
+                if len(data["history"]) == 5:
                     break
             assert [h["card_name"] for h in data["history"] if h["status"]=="confirmed"] == [
-                "UI select_deck", "UI start_battle", "valkyrie","fireball"]
+                "UI select_deck", "UI start_battle", "valkyrie"]
+            assert data["history"][-1]["reason"] == "Insufficient elixir"
         with client.websocket_connect("/ws") as socket:
             assert socket.receive_json()["history"] == data["history"]
         assert post("valk middle and cancel").json()["paused"]

@@ -50,6 +50,7 @@ def benchmark(path, model=None):
         pcm = wav.readframes(wav.getnframes())
     # Two seconds of silence allow the streaming decoder to close the utterance.
     audio = pcm + bytes(64000)
+    drained = Event()
 
     class PacedWav:
         def start(self):
@@ -59,6 +60,7 @@ def benchmark(path, model=None):
         def read(self, timeout):
             data = audio[self.offset:self.offset + 1600]
             if not data:
+                drained.set()
                 sleep(timeout)
                 return None
             self.offset += len(data)
@@ -94,11 +96,15 @@ def benchmark(path, model=None):
             raise RuntimeError(runtime.voice.error)
         if not sent.wait(len(audio) / 32000 + 2):
             raise RuntimeError(f"No mock dispatch. History: {runtime.snapshot()['history']}")
+        if not drained.wait(len(audio) / 32000 + 2):
+            raise RuntimeError("Voice stream did not reach its final result")
         if (measured["card"], measured["location"]) != (expected.card, expected.location):
             raise RuntimeError("First dispatched command disagreed with the aligned transcription")
         aligned_end = reference["words"][-1]["end"]
         ms = (measured["dispatch_s"] - source.start_s - aligned_end) * 1000
+        command_ids = {h["command_id"] for h in runtime.snapshot()["history"] if h["source"] == "voice"}
         return {"mode": "simulated", "heard": reference["text"], "card": expected.card,
+                "command_count": len(command_ids),
                 "location": expected.location, "aligned_speech_end_s": aligned_end,
                 "speech_end_to_first_mock_dispatch_ms": round(ms, 1),
                 "reference": "Vosk final word end on a separate decode of the same WAV",

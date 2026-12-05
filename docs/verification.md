@@ -20,7 +20,7 @@ Python package directories also contain __init__.py. The supplied HTML and CSS w
 
 ## Commands exercised
 
-The full Windows run with the speech model and Chrome enabled passed **111 tests**, with zero skips. Tests cover USB preview and switching, calibrated frame detection, a voice command reaching the executor, and confirmation from a changed slot. The Android framebuffer and taps in those tests use synthetic fixtures. Chrome exercised the mobile workspace, practice arena and overlay at 375 px. Without the local speech model the vocabulary, WAV decoding and paced benchmark tests skip. Without LEXI_BROWSER the Chromium interaction test skips. Linux execution is pending.
+On this Windows machine, the default pytest run reported **116 passed, 1 skipped**. The only skip was `tests/test_frontend_browser.py::test_mobile_arena_controller_and_overlay` because LEXI_BROWSER was unset. With LEXI_BROWSER set to the installed Chrome executable, **117 passed, zero skipped**. The Vosk model was present in both runs. Chrome exercised /play at 375 px, including disabled tabs, grouped rejections, elixir regeneration and queued-to-terminal feedback. The Android tests used synthetic frames and fake taps. Linux execution is pending.
 
 Commands below use the project Python interpreter. The development environment used Windows, Python 3.14, and a virtual environment created with `python -m venv --system-site-packages .venv` to reuse installed offline-runtime libraries.
 
@@ -28,11 +28,11 @@ Commands below use the project Python interpreter. The development environment u
 | --- | --- |
 | `python -m pip install -r requirements.txt` | Resolved MSS and the OpenTelemetry cap in the virtual environment |
 | `python -m pytest -q tests/test_core.py` | Copied state, timestamps, bounded FIFO, deduplication, batch admission and pause |
-| `python -m pytest -q tests/test_voice_parser.py tests/test_voice_service.py tests/test_voice_replay.py` | 42 checks, including synthetic voiceprints and real Vosk decoding |
+| `python -m pytest -q tests/test_voice_parser.py tests/test_voice_service.py tests/test_voice_replay.py` | Parser, synthetic voiceprints, noise-only finals and real Vosk decoding |
 | `python -m voice.voice_service --check-vocab` | All 124 vocabulary tokens passed the native Vosk warning check |
 | `python -m voice.voice_service --list-devices` | Enumerated audio devices |
 | `python scripts/replay_voice.py tests/fixtures/voice/fireball.wav --benchmark` | Paced WAV through Vosk, parser, queue and controller to simulated input |
-| `python scripts/replay_voice.py tests/fixtures/voice/fireball_left.wav --benchmark` | Measured the final-result path for an ambiguous ending |
+| `python scripts/replay_voice.py tests/fixtures/voice/fireball_left.wav --benchmark` | Measured the short location grace against an independent final word alignment and counted commands through the final result |
 | `python -m pytest -q tests/test_vision.py` | 37 saved-frame, calibration, template, colour, capture and worker checks |
 | `python scripts/calibrate_screen.py --help` | Verified calibration CLI entry |
 | `python -m pytest -q tests/test_controller.py tests/test_adb.py` | Validation, two sequential deploys, cancellation between taps, geometry changes and persistent shell with fake ADB |
@@ -48,9 +48,9 @@ Commands below use the project Python interpreter. The development environment u
 | --- | --- | --- |
 | State publication interval | Median 78.05 ms, p95 79.86 ms, maximum 90.34 ms | 40 simulated intervals on Windows, 75 ms schedule, real detectors processing a saved synthetic frame |
 | “Fireball right bridge” | 173.2 ms before final aligned speech end | One paced synthetic utterance, partial command, mock dispatch |
-| “Fireball left” | 725.2 ms after final aligned speech end | One paced synthetic utterance, ambiguous location, mock dispatch |
+| “Fireball left” | 161.2 ms after final aligned speech end | One paced synthetic utterance, ambiguous location, one mock command |
 
-The two audio measurements use an independent final Vosk alignment of the same WAV. They exclude physical microphone, USB and touch delivery. A partial can resolve before the aligned last word ends. The ambiguous final exceeded the 400 ms target. Runtime partial events identify audio-block timing; final word alignments give a better reference for latency evaluation.
+The two audio measurements use an independent final Vosk alignment of the same WAV. They exclude physical microphone, USB and touch delivery. A partial can resolve before the aligned last word ends. The ambiguous-location replay met the 400 ms target on this machine. The short location grace uses a separate Vosk word alignment of recent captured audio. The earlier right-bridge measurement used the ordinary partial path.
 
 ## Hardware and repository status
 

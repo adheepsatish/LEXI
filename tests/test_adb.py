@@ -44,7 +44,9 @@ class Shell:
         return 0
 
 
-def test_persistent_shell_checks_before_each_input():
+def test_deploy_uses_cached_geometry_even_across_expiry(monkeypatch):
+    clock = [1.]
+    monkeypatch.setattr("controller.adb_executor.monotonic", lambda: clock[0])
     queries, shells = [], []
     def run(args, **kwargs):
         assert args[:3] == ["adb","-s","fixed"]
@@ -55,14 +57,26 @@ def test_persistent_shell_checks_before_each_input():
         shells.append(shell)
         return shell
     adb = AdbExecutor(PhoneCalibration.from_dict(PROFILE), {"middle":[.5,.5]},run,popen)
-    adb.deploy(Command("card","middle",0),Card("card",2,3))
+    adb.check_geometry()
+    queries.clear()
+    def dispatch(write):
+        write()
+        clock[0] += 3
+    adb.deploy(Command("card","middle",0),Card("card",2,3),dispatch)
+    assert len(shells[0].writes) == 2 and queries == []
     ui = AdbUiExecutor(adb, {"select_deck":[None,[1,0]],"back":None})
     ui.execute(UiCommand("select_deck",2,0))
-    assert queries == ["size","input"] * 3
+    assert queries == ["size","input"]
     assert len(shells) == 1
     assert shells[0].writes == ["input tap 60 90","input tap 100 50","input tap 200 0"]
     with pytest.raises(ValueError):
         ui.execute(UiCommand("back",None,0))
+    shells[0].write = lambda line: shells[0].lines.put("unacknowledged")
+    with pytest.raises(RuntimeError, match="unknown"):
+        adb.tap([0,0])
+    queries.clear()
+    adb.tap([0,0])
+    assert queries == ["size","input"]
     adb.close()
 
 

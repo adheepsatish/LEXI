@@ -1,5 +1,6 @@
 """Offline recognition. All model constructors receive explicit filesystem paths."""
 import json
+from collections import deque
 import os
 from pathlib import Path
 import re
@@ -41,12 +42,35 @@ class Recognizer:
             self.decoder.SetSpkModel(self.speaker_model)
         self.frames = 0
         self.origin = None
+        self.recent_audio = deque(maxlen=40)  # Two seconds of 50 ms microphone blocks.
+        self.alignment = None
+
+    def align_last_word(self, word):
+        """Get a word endpoint without finalizing or delaying the streaming decoder."""
+        import vosk
+        end = self.recent_audio[-1].end_s
+        if self.alignment and self.alignment[0] == word and end - self.alignment[1] < .09:
+            return self.alignment[2]
+        pcm = b"".join(block.data for block in self.recent_audio)
+        probe = vosk.KaldiRecognizer(self.model, 16000, self.grammar)
+        probe.SetWords(True)
+        probe.AcceptWaveform(pcm)
+        words = json.loads(probe.FinalResult()).get("result", [])
+        aligned = None
+        if words and words[-1]["word"] == word:
+            aligned = end - len(pcm) / 32000 + words[-1]["end"]
+        self.alignment = word, end, aligned
+        return aligned
 
     def feed(self, block):
+        self.recent_audio.append(block)
         self.frames += len(block.data) // 2
         # Keep timestamps on the clock of captured audio, even if decoding lags.
         self.origin = block.end_s - self.frames / 16000
         final = bool(self.decoder.AcceptWaveform(block.data))
+        if final:
+            self.recent_audio.clear()
+            self.alignment = None
         payload = json.loads(self.decoder.Result() if final else self.decoder.PartialResult())
         return self._result(payload, final, block.end_s)
 

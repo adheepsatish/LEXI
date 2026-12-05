@@ -40,12 +40,16 @@ def test_recorded_replay(fixture):
 
 
 @requires_model
-def test_simulated_runtime_benchmark():
+@pytest.mark.parametrize("clip,location",[("fireball","right_bridge"),("fireball_left","left_bridge")])
+def test_simulated_runtime_benchmark(clip, location):
     result = subprocess.run([sys.executable, "-m", "scripts.replay_voice",
-                             str(fixtures / "fireball.wav"), "--benchmark"],
+                             str(fixtures / f"{clip}.wav"), "--benchmark"],
                             check=True, capture_output=True, text=True, timeout=90)
     report = json.loads(result.stdout)
     assert report["mode"] == "simulated"
-    assert (report["card"], report["location"]) == ("fireball", "right_bridge")
+    assert (report["card"], report["location"]) == ("fireball", location)
+    assert report["command_count"] == 1
+    if clip == "fireball_left":
+        assert report["speech_end_to_first_mock_dispatch_ms"] < 400
     assert report["aligned_speech_end_s"] > 0
     assert isinstance(report["speech_end_to_first_mock_dispatch_ms"], (float, int))

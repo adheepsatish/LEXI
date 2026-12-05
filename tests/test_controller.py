@@ -42,6 +42,10 @@ def test_validations(change, reason):
 
 def test_serial_cycle_and_cost():
     rt = battle()
+    assert rt.store.latest().elixir == 5
+    for _ in range(5):
+        rt.executor.refill_at = 0
+        rt.executor.refresh()
     for card, zone in [("valkyrie", "middle"), ("fireball", "right_tower")]:
         rt.controller.process(Command(card, zone, monotonic()), rt.queue.epoch)
     assert rt.store.latest().elixir == 2

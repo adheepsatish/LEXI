@@ -114,6 +114,32 @@ def test_optional_wait(monkeypatch):
         q.get(.01)
 
 
+@pytest.mark.parametrize("text",["", "[unk]", "[unk] [unk]"])
+def test_noise_final_produces_no_events(text, monkeypatch):
+    service = VoiceService(CommandQueue())
+    monkeypatch.setattr(service, "_event", lambda *a, **kw: pytest.fail("Noise emitted an event"))
+    service.process(text, True, monotonic())
+    with pytest.raises(Empty):
+        service.queue.get(0)
+
+
+def test_aligned_location_grace_and_later_final(monkeypatch):
+    clock = [10.15]
+    monkeypatch.setattr("voice.voice_service.monotonic", lambda: clock[0])
+    service = VoiceService(CommandQueue())
+    words = [{"word":"fireball","end":.6},{"word":"left","end":1.}]
+    service.process("fireball left", False, 10., words=words)
+    with pytest.raises(Empty):
+        service.queue.get(0)
+    clock[0] = 10.2
+    service.process("fireball left", False, 10., words=words)
+    cmd = service.queue.get(0)
+    assert cmd.timestamp == 10. and cmd.location == "left_bridge"
+    service.process("fireball left bridge", True, 10.5)
+    with pytest.raises(Empty):
+        service.queue.get(0)
+
+
 def test_missing_device_without_crash():
     class Missing:
         def start(self):

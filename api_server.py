@@ -176,10 +176,13 @@ def create_app(calibration=None, capture_source="mirror"):
         return await call_next(request)
 
     @app.get("/")
-    @app.get("/play")
-    @app.get("/play/")
     def index():
         return FileResponse(PUBLIC / "index-mock.html")
+
+    @app.get("/play")
+    @app.get("/play/")
+    def play():
+        return FileResponse(PUBLIC / ("play/index.html" if runtime().mode == "mock" else "index-mock.html"))
 
     @app.get("/api/phone/devices")
     def phone_devices():

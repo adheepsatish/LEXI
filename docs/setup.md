@@ -12,7 +12,7 @@ python main.py --dashboard
 
 On Linux use `python3 -m venv .venv` and `source .venv/bin/activate`. PortAudio is required for a real microphone. Install the distribution's PortAudio runtime and Tk for interactive calibration. The mock workflow and ordinary tests run without a microphone, ADB or a display.
 
-Open the [live battle workspace](http://127.0.0.1:8000/) or [compact overlay](http://127.0.0.1:8000/?overlay=1). Both / and /play/ open the phone workspace. The [practice simulator](http://127.0.0.1:8000/play/index.html) exercises the mock controller. The glitter intro plays once per browser tab.
+Open the [live battle workspace](http://127.0.0.1:8000/) or [compact overlay](http://127.0.0.1:8000/?overlay=1). In simulated mode, [/play](http://127.0.0.1:8000/play/) opens the practice battle and its game controls. With phone input enabled, that route opens the live workspace. The glitter intro plays once per browser tab.
 
 To see your Android screen before calibration, enable USB debugging, connect a data cable, authorize the laptop on the phone and click **Find USB device**. If several devices appear, select one. This preview uses on-demand ADB screenshots. Detected game state and microphone actions become available after enabling calibrated phone input.
 

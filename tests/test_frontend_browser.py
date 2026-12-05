@@ -1,6 +1,7 @@
 """Opt-in end-to-end test against Chromium and a real loopback mock backend."""
 import json
 import os
+from dataclasses import replace
 
 import socket
 import subprocess
@@ -28,12 +29,19 @@ def test_mobile_arena_controller_and_overlay(tmp_path, monkeypatch):
     from websockets.sync.client import connect
 
     monkeypatch.delenv("LEXI_SPEAKER", raising=False)
-    from api_server import app
+    from api_server import app, Runtime
     from config import ROOT
     from vision import phone_preview
     png = (ROOT / "tests/fixtures/vision/match.png").read_bytes()
     monkeypatch.setattr(phone_preview, "devices", lambda: [{"serial":"test","model":"Fixture phone","status":"device"}])
     monkeypatch.setattr(phone_preview, "preview_png", lambda serial: png)
+    original_meta = Runtime.meta
+    def meta_without_lobby_close(runtime):
+        meta = original_meta(runtime)
+        close = next(a for a in meta["ui_actions"] if a["id"] == "close")
+        close["screens"] = [s for s in close["screens"] if s != "lobby"]
+        return meta
+    monkeypatch.setattr(Runtime, "meta", meta_without_lobby_close)
 
     sock = socket.socket()
     sock.bind(("127.0.0.1", 0))
@@ -95,17 +103,56 @@ def test_mobile_arena_controller_and_overlay(tmp_path, monkeypatch):
             wait("document.querySelector('#frame').naturalWidth === 200 && !document.querySelector('#frame').hidden")
             assert js("document.querySelector('#mic').disabled")
             assert js("document.querySelector('#input-state').textContent") == "Off"
-            click(".gold-button")
+            call("Page.navigate", url=base + "/play/")
             wait("document.querySelector('#mode-badge')?.textContent === 'SIMULATED'")
             assert js("!document.querySelector('.lexi-intro')")
+            click("#btn-achievements")
+            wait("!document.querySelector('#info-modal').hidden")
+            rt = app.state.runtime
+            size = len(rt.snapshot()["history"])
+            js("document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))")
+            assert js("document.querySelector('#info-modal').hidden")
             click('[data-deck="2"]')
             wait("document.querySelector('#active-deck-label')?.textContent === '#2'")
+            assert len(rt.snapshot()["history"]) == size + 1
             click('[data-say="start battle"]')
             wait("document.querySelector('#screen-battle')?.classList.contains('is-active')")
             assert js("document.querySelectorAll('.drop-zone').length") == 8
+            wait("document.querySelector('#elixir-value').textContent === '5'")
+            assert js("Array.from(document.querySelectorAll('[data-tab]')).every(b=>b.disabled && b.getAttribute('aria-disabled')==='true' && b.title==='Not available in battle')")
+            size = len(rt.snapshot()["history"])
+            click('[data-tab="shop"]')
+            rt.voice.process("[unk] [unk]", True, time.monotonic())
+            wait("document.querySelectorAll('.elixir-seg.is-filled').length === 6")
+            assert len(rt.snapshot()["history"]) == size
+            assert js("getComputedStyle(document.querySelector('.elixir-seg'),'::before').transitionProperty") == "transform"
+            with rt.executor.lock:
+                old = rt.store.latest()
+                rt.store.update(replace(old, hand=old.hand[:3], timestamp=time.monotonic()))
+            wait("document.querySelector('.empty-slot')?.getAttribute('aria-label') === 'Empty slot'")
+            assert js("document.querySelector('.empty-slot').textContent") == ""
+            with rt.executor.lock:
+                rt.store.update(replace(rt.store.latest(), hand=old.hand, timestamp=time.monotonic()))
             click('.hand-card:not(:disabled)')
             click('[data-zone="middle"]')
             wait("document.querySelector('#plays-feed-list .status-confirmed') && document.querySelector('#res-cards-played')?.textContent === '1'")
+            wait("document.querySelector('#heard-text').dataset.status === 'confirmed'")
+            assert js("getComputedStyle(document.querySelector('#heard-text')).color") == "rgb(134, 239, 172)"
+            assert js("document.querySelector('#plays-feed-list').textContent.includes('sim')")
+            assert not js("JSON.parse(localStorage.getItem('lexi.player.v1')).awards.includes('Quick draw')")
+            js("document.querySelector('#cmd-input').value='fireball right bridge';document.querySelector('#cmd-form').requestSubmit()")
+            wait("document.querySelector('#heard-text').textContent === 'Queued: fireball right bridge'")
+            wait("document.querySelector('#heard-text').textContent.includes('Insufficient elixir')")
+            assert js("getComputedStyle(document.querySelector('#heard-text')).color") == "rgb(252, 165, 165)"
+            rt.voice.process("fireball right bridge", True, time.monotonic())
+            wait("document.querySelector('#plays-feed-list .status-rejected')?.textContent === 'rejected ×2'")
+            assert js("document.querySelectorAll('#plays-feed-list .status-rejected').length") == 1
+            rt.voice.process("shop", True, time.monotonic())
+            rt.voice.process("shop", True, time.monotonic())
+            wait("Array.from(document.querySelectorAll('.play-item')).some(li=>li.textContent.includes('UI tab shop') && li.textContent.includes('×2'))")
+            monkeypatch.setattr("core.events.monotonic",lambda: time.monotonic()+4)
+            rt.voice.process("shop", True, time.monotonic())
+            wait("Array.from(document.querySelectorAll('.play-item')).filter(li=>li.textContent.includes('UI tab shop')).length === 2")
             click('[data-say="leave"]')
             wait("document.querySelector('#screen-results')?.classList.contains('is-active')")
             assert js("document.querySelector('#res-latency-note').textContent") == "(simulated)"

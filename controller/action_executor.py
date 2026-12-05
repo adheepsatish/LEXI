@@ -23,7 +23,7 @@ class MockActionExecutor:
         self.refill_at = monotonic() + 2.8
         self.reserve = deque(self.deck[4:])
         self.store.update(GameState([self.card(n, i + 1) for i, n in enumerate(self.deck[:4])],
-                                    10, active, monotonic()))
+                                    5 if active else 10, active, monotonic()))
 
     def deploy(self, cmd, card, dispatch=None):
         if dispatch:

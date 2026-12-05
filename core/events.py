@@ -2,6 +2,7 @@ from collections import deque
 from copy import deepcopy
 from threading import RLock
 from uuid import uuid4
+from time import monotonic
 
 from core.schemas import UiCommand
 
@@ -24,7 +25,7 @@ class Journal:
         ui = isinstance(cmd, UiCommand)
         with self.lock:
             source = self.sources.get(cmd.id, "voice")
-            self.history.append(dict(event_id=uuid4().hex, command_id=cmd.id,
+            self.history.append(dict(event_id=uuid4().hex, command_id=cmd.id, timestamp=monotonic(),
                 card_name=f"UI {cmd.action}" if ui else cmd.card,
                 action=cmd.action if ui else None, number=cmd.number if ui else None,
                 zone=None if ui else cmd.location, status=result.status, reason=result.message,

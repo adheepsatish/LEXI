@@ -80,8 +80,14 @@ class VoiceService:
     def _event(self, kind, **fields):
         self._notify(self.on_event, {"type": kind, **fields})
 
-    def process(self, text, final, timestamp, confidence=None, spk=None, words=None, timing_source=None):
+    def process(self, text, final, timestamp, confidence=None, spk=None, words=None, timing_source=None,
+                align_last_word=None):
         clean = " ".join(text.replace("[unk]", "").split())
+        if final and not clean:
+            if self.speaker and text.strip():
+                self.speaker.verify(spk)
+            self._reset()
+            return
         if (clean, final) != self.last_transcript and clean:
             self._event("transcript", text=clean, final=final, partial=not final)
             self._notify(self.on_transcript, clean, final)
@@ -117,6 +123,12 @@ class VoiceService:
                         elif monotonic() - self.optional[1] >= .35:
                             result.commands.append(self.optional[2])
                             result.positions.append(pos)
+                    elif not isinstance(tail, UiCommand) and pos not in result.positions and pos > self.last_position:
+                        end = timestamp if words else (align_last_word(text.split()[-1]) if align_last_word else None)
+                        if end is not None and monotonic() - end >= .16:
+                            result.commands.append(replace(tail, timestamp=end))
+                            result.positions.append(pos)
+                            timing_source = "word_end"
                     else:
                         self.optional = None
             endings = []
@@ -206,7 +218,7 @@ class VoiceService:
                 samples = np.frombuffer(block.data, dtype=np.int16).astype(np.float32)
                 level = float(np.sqrt(np.mean(samples * samples))) / 32768 if samples.size else 0.
                 self.levels = (*self.levels[-30:], round(level, 4))
-                self.process(**recognizer.feed(block))
+                self.process(**recognizer.feed(block), align_last_word=getattr(recognizer, "align_last_word", None))
         except Exception as exc:
             self.error = str(exc) or type(exc).__name__
             self._event("error", message=self.error)

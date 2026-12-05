@@ -22,6 +22,7 @@
   const save = () => { try { localStorage.setItem('lexi.player.v1',JSON.stringify(player)); } catch {} };
   let meta, state = {}, history = [], connected = false, selected, screen, handKey, feedKey;
   let latestTranscript, modalTrigger, lastEmoteTimer;
+  let submission = 0, pendingHeard = null;
   const sessionSeen = new Set(), dispatchTimes = new Map();
   const isUI = h => Boolean(h.action || h.card_name?.startsWith('UI '));
   const actionOf = h => h.action || h.card_name?.replace(/^UI /,'');
@@ -50,8 +51,33 @@
   }
   async function command(phrase) {
     if (!connected) { toast('Reconnecting to controller','is-error'); return; }
-    try { await say(phrase); $('heard-text').textContent = phrase; }
+    const current = ++submission;
+    pendingHeard = null;
+    const heard = $('heard-text');
+    heard.removeAttribute('data-status');
+    try {
+      const response = await say(phrase);
+      if (current !== submission) return;
+      heard.textContent = response.queued ? 'Queued: '+phrase : phrase;
+      if (response.queued) {
+        pendingHeard = {phrase, ids:response.card_ids, visibleAt:performance.now()+180};
+        setTimeout(updateHeard,185);
+      }
+    }
     catch (error) { toast(error.message,'is-error'); }
+  }
+  function updateHeard() {
+    if (!pendingHeard || performance.now() < pendingHeard.visibleAt) return;
+    const results = pendingHeard.ids.map(id => history.find(h => h.command_id === id && h.status !== 'dispatched'));
+    if (!results.every(Boolean)) return;
+    const failure = results.find(h => h.status !== 'confirmed');
+    const heard = $('heard-text');
+    heard.dataset.status = failure ? 'rejected' : 'confirmed';
+    heard.textContent = pendingHeard.phrase+' · '+(failure ? failure.reason : 'Confirmed');
+    pendingHeard = null;
+  }
+  function allowed(action) {
+    return action.screens.includes(screen === 'battle' ? 'match' : screen);
   }
   function openModal(title, children) {
     if ($('info-modal').hidden) modalTrigger = document.activeElement;
@@ -79,6 +105,17 @@
     closeModal(); selected = null; handKey = null; screen = next;
     all('[data-screen]').forEach(n => n.classList.toggle('is-active',n.dataset.screen === next));
     $('unknown-screen').hidden = known;
+    all('[data-say]').forEach(btn => {
+      const phrase = btn.dataset.say.replace(/^2v2$/, 'two versus two');
+      const action = meta.ui_actions.find(a => a.aliases.some(alias => phrase === alias ||
+        (a.number !== 'none' && phrase.startsWith(alias+' '))));
+      if (!action) return;
+      const disabled = !allowed(action);
+      btn.disabled = disabled;
+      btn.setAttribute('aria-disabled',String(disabled));
+      btn.dataset.originalTitle ??= btn.title;
+      btn.title = disabled ? 'Not available in '+next : btn.dataset.originalTitle;
+    });
     all('[data-tab]').forEach(n => {
       const active = n.dataset.tab === next || (n.dataset.tab === 'lobby' && ['battle','results'].includes(next));
       n.classList.toggle('is-active',active);
@@ -132,7 +169,7 @@
     $('battle-hand').replaceChildren(...Array.from({length:4},(_,i) => {
       const card = hand.find(c => c.slot === i+1);
       const btn = elem('button','hand-card');
-      if (!card) { btn.disabled = true; btn.textContent = 'Unknown'; return btn; }
+      if (!card) { btn.disabled = true; btn.classList.add('empty-slot'); btn.setAttribute('aria-label','Empty slot'); return btn; }
       const affordable = state.elixir != null && state.elixir >= card.cost;
       btn.dataset.card = card.name;
       btn.disabled = !affordable || state.paused;
@@ -160,10 +197,23 @@
     const key = history.at(-1)?.event_id;
     if (key === feedKey) return;
     feedKey = key;
-    const entries = history.slice(-18).reverse().map(h => {
+    const groups = [], latest = new Map();
+    for (const item of history) {
+      const key = JSON.stringify([item.card_name,item.number,item.zone,item.reason]);
+      const previous = latest.get(key);
+      if (item.status === 'rejected' && previous && item.timestamp - previous.timestamp <= 3) {
+        previous.count++;
+        previous.timestamp = item.timestamp;
+        continue;
+      }
+      const group = {...item,count:1};
+      groups.push(group);
+      if (item.status === 'rejected') latest.set(key,group);
+    }
+    const entries = groups.slice(-18).reverse().map(h => {
       const li = elem('li','play-item'), top = elem('div','play-item-top');
-      top.append(elem('strong','',label(h.card_name)),elem('span','play-status status-'+h.status,h.status));
-      const latency = Number.isFinite(h.latency?.total_ms) ? Math.round(h.latency.total_ms)+' ms' : '';
+      top.append(elem('strong','',label(h.card_name)),elem('span','play-status status-'+h.status,h.status+(h.count>1?' ×'+h.count:'')));
+      const latency = state.mode === 'mock' ? 'sim' : Number.isFinite(h.latency?.total_ms) ? Math.round(h.latency.total_ms)+' ms' : '';
       li.append(top,elem('div','play-item-meta',[label(h.zone),h.reason,latency].filter(Boolean).join(' · ')));
       return li;
     });
@@ -203,7 +253,7 @@
         const dispatch = dispatchTimes.get(h.command_id);
         if (Number.isFinite(dispatch)) {
           player.round.fastest = Math.min(player.round.fastest ?? Infinity,dispatch);
-          if (dispatch < 400) unlock('Quick draw',fresh);
+          if (state.mode !== 'mock' && dispatch < 400) unlock('Quick draw',fresh);
         }
       }
       if (ui && action.startsWith('tab_') && !player.tabs.includes(action)) player.tabs.push(action);
@@ -264,7 +314,8 @@
     }
     if (state.paused && !player.awards.includes('Iron discipline')) { unlock('Iron discipline',!initial); save(); }
     const transcript = (state.voice_events || []).filter(e => e.type === 'transcript' || e.event === 'transcript').at(-1);
-    if (transcript && JSON.stringify(transcript) !== latestTranscript) {
+    if (transcript && !pendingHeard && JSON.stringify(transcript) !== latestTranscript) {
+      $('heard-text').removeAttribute('data-status');
       latestTranscript = JSON.stringify(transcript); $('heard-text').textContent = transcript.text;
       $('heard-text').classList.toggle('is-partial',transcript.partial === true || transcript.final === false);
     }
@@ -278,7 +329,7 @@
     $('btn-pause').classList.toggle('is-paused',state.paused); $('btn-pause').setAttribute('aria-pressed',String(state.paused));
     $('mode-badge').textContent = state.mode === 'mock' ? 'SIMULATED' : 'PHONE';
     $('feed-latency-mode').textContent = state.mode === 'mock' ? 'Simulated' : 'Measured';
-    renderHand(); renderPlayer(); renderResults(); initial = false;
+    updateHeard(); renderHand(); renderPlayer(); renderResults(); initial = false;
   }
   splash();
   const unknown = elem('p','panel-card','Game screen unknown. Waiting for a recognised frame.'); unknown.id='unknown-screen'; unknown.hidden=true; $('screen-stage').append(unknown);
@@ -288,7 +339,8 @@
   $('cmd-form').onsubmit = e => { e.preventDefault(); const phrase = $('cmd-input').value.trim(); if (phrase) { command(phrase); $('cmd-input').value=''; } };
   document.addEventListener('keydown',e => {
     if (e.key === 'Escape' && !$('info-modal').hidden) {
-      if (!connected || state.paused) closeModal(); else command('close');
+      closeModal();
+      if (connected && !state.paused && allowed(meta.ui_actions.find(a => a.id === 'close'))) command('close');
     }
     if (e.key === 'Tab' && !$('info-modal').hidden) {
       const buttons = [...$('info-modal').querySelectorAll('button,a[href]')];
