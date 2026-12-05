@@ -2,12 +2,15 @@ import asyncio
 from contextlib import asynccontextmanager
 from dataclasses import asdict
 import json
+import subprocess
+from time import monotonic
+import cv2
 from pathlib import Path
 from threading import Condition, Lock
 from urllib.parse import urlsplit
 
 from fastapi import FastAPI, HTTPException, Request, WebSocket
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
@@ -23,6 +26,7 @@ from core.events import Journal
 from core.game_state import GameStateStore
 from core.schemas import UiCommand
 from vision.vision_service import MockVisionService, VisionService
+from vision import phone_preview
 from voice.parser import Parser
 from voice.voice_service import VoiceService
 
@@ -34,7 +38,7 @@ def data(name):
 
 
 class Runtime:
-    def __init__(self, calibration=None):
+    def __init__(self, calibration=None, capture_source="mirror"):
         self.cfg = ControllerConfig()
         self.queue = CommandQueue(self.cfg.queue_capacity)
         self.store = GameStateStore()
@@ -42,6 +46,7 @@ class Runtime:
         self.changed = Condition(self.journal.lock)
         self.parser = Parser()
         self.mic_lock = Lock()
+        self.retired = False
         self.deck, self.cards = data("deck"), data("cards")
         self.zones, self.actions = data("arena_map"), data("ui_actions")
         self.mode = "phone" if calibration is not None else "mock"
@@ -52,6 +57,8 @@ class Runtime:
         else:
             profile = json.loads(Path(calibration).read_text(encoding="utf-8-sig"))
             self.vision = VisionService.from_file(self.store, calibration)
+            if capture_source == "usb":
+                self.vision.capture = phone_preview.UsbCapture(profile)
             self.executor = AdbExecutor(PhoneCalibration.from_dict(profile), self.zones)
             self.executor.check_geometry()
             self.ui = AdbUiExecutor(self.executor, data("ui_buttons") | profile.get("ui_buttons", {}))
@@ -73,6 +80,7 @@ class Runtime:
         self.controller.start()
 
     def stop(self):
+        self.retired = True
         self.controller.pause()
         with self.mic_lock:
             self.voice.stop()
@@ -82,6 +90,8 @@ class Runtime:
             self.executor.close()
 
     def control(self, action):
+        if self.retired:
+            return {"paused": True}
         if action == "pause":
             self.controller.pause()
         elif action == "resume":
@@ -95,8 +105,12 @@ class Runtime:
             return {"state": {"hand": [asdict(c) for c in state.hand], "elixir": state.elixir,
                     "match_active": state.match_active, "paused": paused, "listening": self.voice.listening,
                     "voice_error": self.voice.error, "vision_error": self.vision.error,
+                    "mic_levels": list(self.voice.levels),
+                    "vision_fresh": monotonic() - state.timestamp <= self.cfg.state_max_age_s,
                     "vision_interval_ms": self.vision.last_interval_ms,
                     "mode": self.mode, "screen": self.screen(), "deck_number": getattr(self.executor, "deck_number", None),
+                    "hand_regions": self.vision.reader.cards.regions if self.mode == "phone" else [],
+                    "phone_serial": self.executor.calibration.serial if self.mode == "phone" else None,
                     "voice_events": list(self.journal.voice_events)}, "history": list(self.journal.history)}
 
     def meta(self):
@@ -128,7 +142,9 @@ class Runtime:
                 return [h for h in self.journal.history if h["command_id"] in ui_ids and h["status"] != "dispatched"]
             if ui_ids:
                 self.changed.wait_for(lambda: len(results()) == len(ui_ids), timeout=self.cfg.command_max_age_s + 1)
-            return {"card_ids": card_ids, "ui_results": results(), "command_ids": [c.id for c in result.commands],
+            ids = [c.id for c in result.commands]
+            ui = results()
+            return {"card_ids": card_ids, "ui_results": ui, "command_ids": ids, "ids": ids, "ui": ui, "queued": bool(card_ids),
                     "reasons": result.reasons}
 
 
@@ -136,16 +152,17 @@ class TextRequest(BaseModel):
     text: str = Field(min_length=1, max_length=2048)
 
 
-def create_app(calibration=None):
+def create_app(calibration=None, capture_source="mirror"):
     @asynccontextmanager
     async def lifespan(app):
-        runtime = await run_in_threadpool(Runtime, calibration)
+        runtime = await run_in_threadpool(Runtime, calibration, capture_source)
         app.state.runtime = runtime
+        app.state.switch_lock = Lock()
         await run_in_threadpool(runtime.start)
         try:
             yield
         finally:
-            await run_in_threadpool(runtime.stop)
+            await run_in_threadpool(app.state.runtime.stop)
 
     app = FastAPI(title="LEXI", lifespan=lifespan, docs_url=None, redoc_url=None)
     def runtime():
@@ -159,8 +176,74 @@ def create_app(calibration=None):
         return await call_next(request)
 
     @app.get("/")
+    @app.get("/play")
+    @app.get("/play/")
     def index():
         return FileResponse(PUBLIC / "index-mock.html")
+
+    @app.get("/api/phone/devices")
+    def phone_devices():
+        try:
+            return {"devices": phone_preview.devices()}
+        except ValueError as exc:
+            raise HTTPException(503, str(exc)) from exc
+
+    @app.post("/api/phone/enable")
+    def enable_phone(request: Request):
+        if request.headers.get("x-lexi-phone-input") != "enable":
+            raise HTTPException(400, "Explicit phone input switch required")
+        with app.state.switch_lock:
+            if runtime().mode == "phone":
+                return {"mode":"phone"}
+            path = ROOT / "calibration" / "phone.json"
+            if not path.is_file():
+                raise HTTPException(409, "Calibrate your phone first. The local calibration/phone.json profile is missing.")
+            try:
+                selected = request.headers.get("x-lexi-device")
+                if selected and selected != json.loads(path.read_text(encoding="utf-8-sig"))["serial"]:
+                    raise HTTPException(409, "The preview phone differs from the calibrated phone. Select the calibrated device.")
+                candidate = Runtime(path, "usb")
+            except (OSError, ValueError, KeyError, RuntimeError, subprocess.SubprocessError) as exc:
+                raise HTTPException(503, str(exc)) from exc
+            start = monotonic()
+            candidate.start()
+            first = candidate.store.wait_after(start, 6)
+            if not first or candidate.vision.preview is None or monotonic() - first.timestamp > candidate.cfg.state_max_age_s:
+                candidate.stop()
+                raise HTTPException(503, candidate.vision.error or "A fresh calibrated phone frame is required.")
+            runtime().stop()
+            app.state.runtime = candidate
+            return {"mode":"phone"}
+
+    @app.post("/api/phone/disable")
+    def disable_phone():
+        with app.state.switch_lock:
+            if runtime().mode == "phone":
+                runtime().stop()
+                replacement = Runtime()
+                replacement.start()
+                app.state.runtime = replacement
+            return {"mode":"mock"}
+
+    @app.get("/api/phone/frame")
+    def phone_frame(request: Request, serial: str = ""):
+        if request.headers.get("x-lexi-preview") != "1":
+            raise HTTPException(403, "Use the local phone viewer")
+        rt = runtime()
+        if rt.mode == "phone":
+            latest = rt.vision.preview
+            if latest is None or monotonic() - latest[0] > rt.cfg.state_max_age_s:
+                raise HTTPException(503, rt.vision.error or "Waiting for a fresh calibrated mirror frame.")
+            ok, jpeg = cv2.imencode(".jpg", latest[1], [cv2.IMWRITE_JPEG_QUALITY, 78])
+            if not ok:
+                raise HTTPException(503, "Frame encoding failed")
+            return Response(jpeg.tobytes(), media_type="image/jpeg", headers={"Cache-Control":"no-store"})
+        if not serial or len(serial) > 128:
+            raise HTTPException(409, "Select an authorized Android device first.")
+        try:
+            return Response(phone_preview.preview_png(serial), media_type="image/png", headers={"Cache-Control":"no-store"})
+        except ValueError as exc:
+            raise HTTPException(503, str(exc)) from exc
 
     @app.get("/controller-demo.js")
     def dashboard_script():
@@ -182,6 +265,8 @@ def create_app(calibration=None):
     def start():
         rt = runtime()
         with rt.mic_lock:
+            if rt.retired:
+                raise HTTPException(409, "Controller mode changed")
             if not rt.voice.start():
                 raise HTTPException(503, rt.voice.error or "Microphone unavailable")
             return {"listening": rt.voice.listening}

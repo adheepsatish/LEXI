@@ -16,11 +16,11 @@
 | Tests | tests/test_core.py, test_voice_parser.py, test_voice_service.py, test_voice_replay.py, test_vision.py, test_controller.py, test_adb.py, test_api.py, test_frontend.py, test_frontend_browser.py |
 | Documentation and CI | docs/setup.md, architecture.md, supported_commands.md, index.html, verification.md, .github/workflows/tests.yml |
 
-Python package directories also contain __init__.py. The two supplied UI reference files were preserved. The setup uses local model weights in the ignored models/ directory.
+Python package directories also contain __init__.py. The supplied HTML and CSS were incorporated into the local application and their root reference copies were deleted. The setup uses local model weights in the ignored models/ directory.
 
 ## Commands exercised
 
-The full Windows run with the speech model and Chrome enabled passed **108 tests**, with zero skips. Chrome exercised the glitter intro, dashboard, deck selection, deployment, results, Cards and overlay at an emulated 375 px width. The run emitted dependency deprecation warnings. Linux execution is pending.
+The full Windows run with the speech model and Chrome enabled passed **111 tests**, with zero skips. Tests cover USB preview and switching, calibrated frame detection, a voice command reaching the executor, and confirmation from a changed slot. The Android framebuffer and taps in those tests use synthetic fixtures. Chrome exercised the mobile workspace, practice arena and overlay at 375 px. Without the local speech model the vocabulary, WAV decoding and paced benchmark tests skip. Without LEXI_BROWSER the Chromium interaction test skips. Linux execution is pending.
 
 Commands below use the project Python interpreter. The development environment used Windows, Python 3.14, and a virtual environment created with `python -m venv --system-site-packages .venv` to reuse installed offline-runtime libraries.
 
@@ -53,6 +53,8 @@ Commands below use the project Python interpreter. The development environment u
 The two audio measurements use an independent final Vosk alignment of the same WAV. They exclude physical microphone, USB and touch delivery. A partial can resolve before the aligned last word ends. The ambiguous final exceeded the 400 ms target. Runtime partial events identify audio-block timing; final word alignments give a better reference for latency evaluation.
 
 ## Hardware and repository status
+
+ADB and scrcpy were installed on Windows. Both the CLI and the running console returned an empty device list. Live phone data requires an authorized device; preview can be checked before capturing the private calibration references.
 
 Android USB dispatch, actual game frame accuracy, live mirror refresh intervals, human speech accuracy, enrolled-speaker performance and physical end-to-end latency require a hardware session. No Android input was sent during verification. The Linux CI job is configured; this machine has no installed WSL distribution, Docker or Podman runtime.
 

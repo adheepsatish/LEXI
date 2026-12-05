@@ -84,6 +84,7 @@ class VisionService(MockVisionService):
         self.capture = capture
         self.reader = reader
         self.screen = "unknown"
+        self.preview = None
 
     @classmethod
     def from_file(cls, store, path):
@@ -101,7 +102,13 @@ class VisionService(MockVisionService):
         return cls(store, capture, reader)
 
     def tick(self, timestamp):
-        self.screen, state = self.reader.read(self.capture.grab(), timestamp)
+        try:
+            frame = self.capture.grab()
+            self.screen, state = self.reader.read(frame, timestamp)
+        except Exception:
+            self.preview = None
+            raise
+        self.preview = timestamp, frame
         self.store.update(state)
 
     def _close(self):

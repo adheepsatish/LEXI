@@ -24,11 +24,13 @@ if __name__ == "__main__":
     parser.add_argument("--dashboard", action="store_true")
     parser.add_argument("--phone-input", action="store_true", help="Enable calibrated ADB phone input")
     parser.add_argument("--calibration", metavar="FILE")
+    parser.add_argument("--capture-source", choices=("mirror", "usb"), default="usb",
+                        help="Phone mode: capture the Android framebuffer or the visible scrcpy mirror")
     args = parser.parse_args()
     if args.phone_input != bool(args.calibration) or (args.phone_input and not args.dashboard):
         parser.error("Real input requires --dashboard --phone-input --calibration FILE")
     if args.dashboard:
         import uvicorn
-        uvicorn.run(create_app(args.calibration), host="127.0.0.1", port=8000, workers=1)
+        uvicorn.run(create_app(args.calibration, args.capture_source), host="127.0.0.1", port=8000, workers=1)
     else:
         mock_demo()

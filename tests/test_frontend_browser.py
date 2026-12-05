@@ -29,6 +29,11 @@ def test_mobile_arena_controller_and_overlay(tmp_path, monkeypatch):
 
     monkeypatch.delenv("LEXI_SPEAKER", raising=False)
     from api_server import app
+    from config import ROOT
+    from vision import phone_preview
+    png = (ROOT / "tests/fixtures/vision/match.png").read_bytes()
+    monkeypatch.setattr(phone_preview, "devices", lambda: [{"serial":"test","model":"Fixture phone","status":"device"}])
+    monkeypatch.setattr(phone_preview, "preview_png", lambda serial: png)
 
     sock = socket.socket()
     sock.bind(("127.0.0.1", 0))
@@ -86,6 +91,10 @@ def test_mobile_arena_controller_and_overlay(tmp_path, monkeypatch):
             wait("document.querySelector('.lexi-intro') !== null")
             wait("document.querySelector('.lexi-intro') === null && document.querySelector('#connection')?.classList.contains('on')")
             assert js("document.documentElement.scrollWidth") == 375
+            click("#connect")
+            wait("document.querySelector('#frame').naturalWidth === 200 && !document.querySelector('#frame').hidden")
+            assert js("document.querySelector('#mic').disabled")
+            assert js("document.querySelector('#input-state').textContent") == "Off"
             click(".gold-button")
             wait("document.querySelector('#mode-badge')?.textContent === 'SIMULATED'")
             assert js("!document.querySelector('.lexi-intro')")

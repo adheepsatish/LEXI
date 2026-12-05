@@ -12,7 +12,9 @@ python main.py --dashboard
 
 On Linux use `python3 -m venv .venv` and `source .venv/bin/activate`. PortAudio is required for a real microphone. Install the distribution's PortAudio runtime and Tk for interactive calibration. The mock workflow and ordinary tests run without a microphone, ADB or a display.
 
-Visit [the dashboard](http://127.0.0.1:8000/), [the arena](http://127.0.0.1:8000/play/) or [the compact overlay](http://127.0.0.1:8000/?overlay=1). The first visit in a browser tab displays LEXI with one glitter sweep. Enter now skips it. The same session continues across both interfaces.
+Open the [live battle workspace](http://127.0.0.1:8000/) or [compact overlay](http://127.0.0.1:8000/?overlay=1). Both / and /play/ open the phone workspace. The [practice simulator](http://127.0.0.1:8000/play/index.html) exercises the mock controller. The glitter intro plays once per browser tab.
+
+To see your Android screen before calibration, enable USB debugging, connect a data cable, authorize the laptop on the phone and click **Find USB device**. If several devices appear, select one. This preview uses on-demand ADB screenshots. Detected game state and microphone actions become available after enabling calibrated phone input.
 
 ## Local voice
 
@@ -38,7 +40,9 @@ Automated input may carry account risk. Choose a practice environment. Install A
 3. Capture each fixed-deck card when visible using `python scripts/calibrate_screen.py card CARD_ID SLOT normal`. Repeat for the dimmed version. Calibration uses private samples under calibration/. The original geometric emblems shipped with the project support the synthetic vision tests.
 4. Use `python scripts/calibrate_screen.py button ACTION [NUMBER]` to mark only the buttons you intend to operate. Each calibration capture gives you time to refocus the mirror.
 5. Inspect a saved content-only frame with `python scripts/calibrate_screen.py inspect --frame PATH`, then inspect the live mirror with `python scripts/calibrate_screen.py inspect`. Check all four slots, elixir and the screen classification.
-6. Enable actual input with `python main.py --dashboard --phone-input --calibration calibration/phone.json`. Both flags are mandatory. If the mirror moves or the device rotates, stop and recalibrate.
+6. In the live workspace, open **Device settings → Enable real phone input**. LEXI loads calibration/phone.json, checks the device geometry and requires a fresh frame before switching. Choose **Start microphone** and give your command. **Disable phone input** stops the live workers. You can also launch directly with `python main.py --dashboard --phone-input --calibration calibration/phone.json`.
+
+Phone mode defaults to direct USB screen capture, so the browser can cover the scrcpy window after calibration. Actual capture speed depends on the device and USB connection. Add `--capture-source mirror` at launch to use the calibrated, unobstructed MSS mirror instead. In both modes the viewer and detectors share the captured image. Old or failed captures stop valid deployments.
 
 For hardware acceptance, record results from one deployment, an ordered pair, slot rotation, low elixir and a partial such as “valk left” extended to “valk left back.” Check a fresh, positively identified replacement card before counting a success. Use pause and manual reconciliation after uncertain input. The controller refuses input on unrecognized physical screens.
 
