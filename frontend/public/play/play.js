@@ -245,6 +245,7 @@
   }
   let initial = true;
   function display(snapshot) {
+    if (snapshot.state.mode === 'phone') { location.replace('/'); return; }
     state = snapshot.state; history = snapshot.history || [];
     // Reconnects and phone captures restore the authoritative screen. In simulation
     // a click and a spoken phrase navigate via the same confirmed history item.

@@ -4,6 +4,10 @@ The laptop hosts one Python process with one Uvicorn worker. FastAPI serves loca
 
 ## Command lifecycle
 
+The live console uses /api/phone/devices for discovery and /api/phone/frame for the latest image. Before calibration a selected device supplies a read-only ADB preview. Enabling phone input loads the machine's profile, validates geometry and waits for a fresh capture. The vision worker retains the very frame it classified. JPEG encoding happens on the request thread, and each viewer fetches again only after its last request finishes. Direct USB capture works with the desktop mirror covered. The alternate MSS source requires a visible, calibrated scrcpy window.
+
+POST /api/command/text returns command_ids (also ids), card_ids, ui_results (also ui) and reasons. Card submissions set queued to true. The terminal outcome arrives in WebSocket history under the same command ID.
+
 Microphone samples are 16 kHz mono int16 in 50 ms blocks. A bounded buffer sheds older audio under pressure. A grammar-constrained Vosk decoder emits partials and finals. Longest-phrase parsing and strict command patterns prevent isolated words from becoming moves. Clause positions suppress duplicate dispatch on partial-to-final revisions. A pause clears pending commands. It cannot undo input already sent.
 
 Typed and spoken commands use the same parser and bounded queue. The controller validates command age, capture age, active screen, hand slot, target and cost. Unknown elixir prevents deployment. The ADB adapter converts oriented screen fractions to logical phone pixels and checks geometry before every tap. A queue generation check immediately before each write prevents resumed sessions from sending previously cancelled work. An acknowledged ADB tap only establishes transport success. A new recognized card in the original slot confirms a deployment. Missing or ambiguous slot observations cannot confirm it.

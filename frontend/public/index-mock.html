@@ -1,35 +1,42 @@
-<!doctype html>
-<html lang="en">
-<head>
+<!DOCTYPE html>
+<html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>LEXI · Controller</title>
+<title>LEXI · Live battle</title>
 <link rel="stylesheet" href="/play/console.css"><link rel="stylesheet" href="/play/intro.css">
 <script defer src="/play/client.js"></script><script defer src="/controller-demo.js"></script>
-</head>
-<body>
-<header class="mast"><div class="mast-inner">
-<a class="brand" href="/" aria-label="LEXI controller"><span class="crest" aria-hidden="true">L</span>LEXI</a>
-<nav aria-label="Views"><a class="active" href="/" aria-current="page">Controller</a><a href="/play">Arena</a><a href="/?overlay=1">Overlay</a></nav>
-<span class="connection" id="connection" role="status">Connecting</span>
-</div></header>
-<main class="console">
-<section class="hero"><div class="hero-copy"><span class="eyebrow">ROYAL TOURNAMENT</span><h1>Command<br><em>center.</em></h1><a class="gold-button" href="/play">Enter the arena <span aria-hidden="true">↗</span></a></div><img src="/play/royal-keep.webp" alt="An illustrated blue-roofed citadel above a checkered river arena"></section>
-<div class="console-grid">
-<section class="panel live-panel"><div class="panel-head"><h2>Controller</h2><span id="mode" class="chip">Connecting</span></div>
-<div class="indicator-row"><span>Microphone</span><strong id="mic-status">—</strong></div>
-<div class="indicator-row"><span>Execution</span><strong id="execution">—</strong></div>
-<div class="indicator-row"><span>Vision refresh</span><strong id="vision-refresh">—</strong></div>
-<div class="buttons"><button id="mic" disabled>Start mic</button><button id="pause" disabled>Pause</button></div>
-<p class="error" id="voice-error" role="status"></p>
-<p class="error" id="vision-error" role="status"></p>
-</section>
-<section class="panel command-panel"><div class="panel-head"><h2>Command line</h2><span class="key" aria-hidden="true">↵</span></div>
-<form id="command-form"><label for="command">Type a spoken phrase</label><div class="input-row"><input id="command" placeholder="Valk middle, then fireball right bridge" required maxlength="500"><button class="send">Send</button></div></form>
-<output id="reply" aria-live="polite">Ready for a command.</output>
-</section>
-<section class="panel hand-panel"><div class="panel-head"><h2>Current hand</h2><span id="elixir" class="gem">◆ — / 10</span></div><div id="hand" class="hand"></div><p id="screen"></p></section>
-<section class="panel history-panel"><div class="panel-head"><h2>Plays feed</h2><span id="timing" class="chip"></span></div><ol id="history"></ol></section>
-</div>
-</main>
-<aside id="overlay" hidden aria-label="Controller overlay"><a href="/">← Controller</a><strong id="overlay-mode"></strong><p id="overlay-heard"></p><p id="overlay-latest"></p></aside>
+</head><body>
+<header class="top"><a class="brand" href="/" aria-label="LEXI home"><div class="lexi-logo-mark" aria-hidden="true">
+          <svg viewBox="0 0 28 28" width="22" height="22">
+            <path fill="url(#lexiGrad)" d="M14 2L3 24h5.5l2.2-4.6h6.6L19.5 24H25L14 2zm-1.4 13L14 11.8 15.4 15h-2.8z"/>
+            <defs>
+              <linearGradient id="lexiGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#38bdf8"/>
+                <stop offset="100%" stop-color="#818cf8"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div><span>LEXI<small>Voice controller</small></span></a>
+<nav aria-label="Workspace"><a href="#battle" class="active"><i data-icon="battle"></i>Battle</a><a href="#commands"><i data-icon="command"></i>Commands</a><a href="#history"><i data-icon="chart"></i>Activity</a></nav>
+<button class="device" data-setup><span class="dot"></span><span id="device">Device setup</span></button></header>
+<div class="layout"><aside><nav aria-label="Battle tools"><a href="#battle" class="active"><i data-icon="game"></i>Live battle</a><a href="#commands"><i data-icon="command"></i>Command guide</a><a href="#voice"><i data-icon="mic"></i>Voice control</a><a href="#history"><i data-icon="chart"></i>Action history</a><button data-setup><i data-icon="settings"></i>Device settings</button></nav>
+<a href="/play/index.html" class="practice gold-button"><i data-icon="game"></i><span>Practice arena<small>Simulator</small></span><span>›</span></a></aside>
+<main><section id="battle" class="page-head"><h1>Live battle</h1><span id="connection" class="pill">Connecting</span></section>
+<a href="/play/index.html" class="practice-mobile" hidden>Open practice simulator ↗</a>
+<div class="workspace"><section class="panel mirror"><header><h2><i data-icon="phone"></i>Phone screen</h2><span id="feed-state" class="pill">Standby</span></header>
+<div class="display" id="viewport"><img id="frame" alt="Current Android screen" hidden><div id="placeholder"><div class="phone-art"><i data-icon="game"></i></div><h3 id="screen-title">Connect your phone</h3><p id="screen-hint">Open Clash Royale on Android and connect your USB cable.</p><button class="primary" id="connect">Find USB device</button><select hidden id="devices" aria-label="Android device"></select></div></div>
+<footer><span><span class="dot"></span> <b id="feed-source">USB mirror</b></span><button id="fullscreen" title="Expand phone screen" aria-label="Expand phone screen"><i data-icon="expand"></i></button></footer></section>
+<div class="middle"><section class="panel"><header><h2>Game state</h2><i data-icon="scan"></i></header>
+<div class="inset"><div class="line"><strong>Elixir</strong><b id="elixir">— / 10</b></div><progress id="bar" max="10" value="0" aria-label="Detected elixir"></progress></div>
+<div class="inset"><h3>Your hand</h3><div id="hand" class="hand"></div></div></section>
+<section class="panel"><header><h2>Capture details</h2></header><dl><dt>Screen</dt><dd id="scene">—</dd><dt>Refresh</dt><dd id="refresh">—</dd><dt>Input</dt><dd id="input-state">Off</dd></dl></section></div>
+<div class="right"><section class="panel" id="voice"><header><h2><i data-icon="mic"></i>Voice command</h2><span id="mic-status" class="pill">Off</span></header>
+<div class="voice-readout"><div id="wave" aria-hidden="true"></div><p id="heard" aria-live="polite">Waiting for speech</p></div>
+<div class="controls"><button id="mic" class="primary" disabled>Start microphone</button><button id="pause" disabled>Pause</button></div>
+<form id="command-form"><label for="command">Type a command</label><div class="input"><input id="command" placeholder="Valk middle" required disabled><button id="send" aria-label="Send command" disabled>↵</button></div></form><p id="feedback" role="status"></p></section>
+<section class="panel" id="history"><header><h2><i data-icon="chart"></i>Action history</h2><span id="count" class="pill">0</span></header><ol id="events"></ol></section>
+<section class="panel" id="commands"><header><h2><i data-icon="command"></i>Command guide</h2></header><label for="card">Card</label><select id="card"></select><label for="zone">Location</label><select id="zone"></select><button id="compose">Use phrase ↗</button></section></div></div>
+</main></div>
+<dialog id="setup"><h2>Device settings</h2><p>For a read-only preview, enable USB debugging, authorize this laptop, then choose <strong>Find USB device</strong>.</p>
+<h3>Enable voice input on the phone</h3><ol><li>Open the mirror and keep its content uncovered.<code>scrcpy -s SERIAL --window-title "LEXI Mirror"</code></li><li>Capture your hand slots, arena, elixir and screen references using the <a href="/project/setup.md">calibration guide</a>.</li><li>Enable calibrated input below to allow real taps on the calibrated phone. Choose Start microphone and say a card and a location.</li></ol><button id="enable-phone">Enable real phone input</button><button id="disable-phone" hidden>Disable phone input</button><p id="setup-message" role="status"></p><form method="dialog"><button class="primary">Done</button></form></dialog>
+<section id="overlay" hidden><a href="/">← Battle workspace</a><h2 id="overlay-mode"></h2><p id="overlay-heard"></p><p id="overlay-latest"></p></section>
 </body></html>

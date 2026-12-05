@@ -4,6 +4,7 @@ from collections import deque
 from dataclasses import asdict, replace
 import logging
 import os
+import numpy as np
 from threading import Condition, Event, Lock, Thread
 from time import monotonic
 from uuid import uuid4
@@ -32,6 +33,7 @@ class VoiceService:
         self.on_transcript, self.on_metric, self.on_event = on_transcript, on_metric, on_event
         self.error = None
         self.listening = False
+        self.levels = ()
         self._run_lock = Lock()
         self._thread = None
         self._ready = Event()
@@ -201,12 +203,16 @@ class VoiceService:
                         self.speaker.until = 0
                     self._event("rejected", text="", reason="Audio overrun; incomplete utterance discarded")
                 previous = block.sequence
+                samples = np.frombuffer(block.data, dtype=np.int16).astype(np.float32)
+                level = float(np.sqrt(np.mean(samples * samples))) / 32768 if samples.size else 0.
+                self.levels = (*self.levels[-30:], round(level, 4))
                 self.process(**recognizer.feed(block))
         except Exception as exc:
             self.error = str(exc) or type(exc).__name__
             self._event("error", message=self.error)
         finally:
             self.listening = False
+            self.levels = ()
             try:
                 if mic:
                     mic.close()
