@@ -3,7 +3,7 @@ import shutil
 
 import pytest
 
-from core.schemas import Command, UiCommand
+from core.schemas import Command
 from voice.parser import DATA, Parser
 
 

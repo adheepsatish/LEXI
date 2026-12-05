@@ -1,0 +1,25 @@
+[project]
+name = "lexi"
+version = "1.0.0"
+description = "LEXI: offline voice-to-action controller for Clash Royale (Clash of Commits, PS-AI-01)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+extend-exclude = ["models"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B", "UP", "SIM", "S", "PLW"]
+ignore = [
+    "E501",    # long lines are wrapped by hand where it helps reading
+    "UP",      # keep syntax readable on Python 3.10
+    "S603",    # subprocess calls use fixed argv lists, never a shell
+    "S607",    # `adb`, `scrcpy` and `xwininfo` are resolved from PATH on purpose
+    "SIM102", "SIM108",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "E731", "S108"]

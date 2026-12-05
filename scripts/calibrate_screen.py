@@ -158,7 +158,7 @@ def configure(args):
             document["arena_rect"] = picker.rectangle("Playable arena")
             regions = [picker.rectangle(f"Stable card art inside slot {i} (exclude overlays)") for i in range(1, 5)]
             vision["hand_regions"] = regions
-            document["slots"] = [[(l+r)/2, (t+b)/2] for l,t,r,b in regions]
+            document["slots"] = [[(left + right) / 2, (top + bottom) / 2] for left, top, right, bottom in regions]
             vision["elixir_region"] = picker.rectangle("Ten elixir segments, excluding border")
             for key, prompt in [("filled_bgr", "Click a filled elixir segment"),
                                 ("empty_bgr", "Click an empty elixir segment")]:

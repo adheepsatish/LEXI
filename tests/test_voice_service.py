@@ -82,7 +82,7 @@ def test_slow_viewer_and_pause():
 def test_clauses_use_audio_clock():
     q = CommandQueue()
     v = VoiceService(q)
-    words = [{"word": word, "end": i} for i, word in enumerate("hog mid then deck two".split(), 1)]
+    words = [{"word": word, "end": i} for i, word in enumerate(["hog", "mid", "then", "deck", "two"], 1)]
     v.process("hog mid then deck two", True, 105, words=words)
     assert [q.get(.1).timestamp, q.get(.1).timestamp] == [102, 105]
 

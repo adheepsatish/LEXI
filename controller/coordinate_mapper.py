@@ -29,11 +29,11 @@ class PhoneCalibration:
             raise ValueError("Invalid phone identity, size or orientation")
         slots = tuple(point(p) for p in data["slots"])
         rect = data["arena_rect"]
-        l, t = point(rect[:2])
-        r, b = point(rect[2:])
-        if len(slots) != 4 or len(set(slots)) != 4 or l >= r or t >= b:
+        left, top = point(rect[:2])
+        right, bottom = point(rect[2:])
+        if len(slots) != 4 or len(set(slots)) != 4 or left >= right or top >= bottom:
             raise ValueError("Calibrate all four distinct slots and the arena")
-        return cls(serial, (width, height), orientation, slots, (l, t, r, b))
+        return cls(serial, (width, height), orientation, slots, (left, top, right, bottom))
 
     def pixels(self, fraction):
         # Fractions were measured on the oriented screen; ADB input uses that display.
@@ -45,5 +45,5 @@ class PhoneCalibration:
 
     def arena_point(self, fraction):
         x, y = point(fraction)
-        l, t, r, b = self.arena_rect
-        return l + x * (r - l), t + y * (b - t)
+        left, top, right, bottom = self.arena_rect
+        return left + x * (right - left), top + y * (bottom - top)

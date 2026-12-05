@@ -1,11 +1,11 @@
 # Set up LEXI
 
-Run commands from the repository root with Python 3.11 or newer. On Windows:
+Run commands from the repository root with Python 3.10, 3.11 or 3.12 (Vosk wheels). On Windows:
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
+python -m pip install -r requirements-dev.txt
 python main.py
 python main.py --dashboard
 ```

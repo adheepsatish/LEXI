@@ -4,7 +4,7 @@
 <title>LEXI · Live battle</title>
 <link rel="stylesheet" href="/play/console.css"><link rel="stylesheet" href="/play/intro.css">
 <script defer src="/play/client.js"></script><script defer src="/controller-demo.js"></script>
-</head><body>
+</head><body><a class="skip-link" href="#main-content">Skip to live battle</a>
 <header class="top"><a class="brand" href="/" aria-label="LEXI home"><div class="lexi-logo-mark" aria-hidden="true">
           <svg viewBox="0 0 28 28" width="22" height="22">
             <path fill="url(#lexiGrad)" d="M14 2L3 24h5.5l2.2-4.6h6.6L19.5 24H25L14 2zm-1.4 13L14 11.8 15.4 15h-2.8z"/>
@@ -20,7 +20,7 @@
 <button class="device" data-setup><span class="dot"></span><span id="device">Device setup</span></button></header>
 <div class="layout"><aside><nav aria-label="Battle tools"><a href="#battle" class="active"><i data-icon="game"></i>Live battle</a><a href="#commands"><i data-icon="command"></i>Command guide</a><a href="#voice"><i data-icon="mic"></i>Voice control</a><a href="#history"><i data-icon="chart"></i>Action history</a><button data-setup><i data-icon="settings"></i>Device settings</button></nav>
 <a href="/play/index.html" class="practice gold-button"><i data-icon="game"></i><span>Practice arena<small>Simulator</small></span><span>›</span></a></aside>
-<main><section id="battle" class="page-head"><h1>Live battle</h1><span id="connection" class="pill">Connecting</span></section>
+<main id="main-content" tabindex="-1"><section id="battle" class="page-head"><h1>Live battle</h1><span id="connection" class="pill">Connecting</span></section>
 <a href="/play/index.html" class="practice-mobile" hidden>Open practice simulator ↗</a>
 <div class="workspace"><section class="panel mirror"><header><h2><i data-icon="phone"></i>Phone screen</h2><span id="feed-state" class="pill">Standby</span></header>
 <div class="display" id="viewport"><img id="frame" alt="Current Android screen" hidden><div id="placeholder"><div class="phone-art"><i data-icon="game"></i></div><h3 id="screen-title">Connect your phone</h3><p id="screen-hint">Open Clash Royale on Android and connect your USB cable.</p><button class="primary" id="connect">Find USB device</button><select hidden id="devices" aria-label="Android device"></select></div></div>

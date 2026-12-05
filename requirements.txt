@@ -1,12 +1,12 @@
-vosk
-sounddevice
-rapidfuzz
-numpy
-opencv-python-headless
-mss
-fastapi
-uvicorn
-websockets
-httpx
-pytest
+# Runtime (tested on Python 3.10-3.12). Upper bounds stop a major release from breaking the demo.
+vosk>=0.3.41,<0.4
+sounddevice>=0.4.6,<1
+rapidfuzz>=3.0,<4
+numpy>=1.26,<3
+opencv-python-headless>=4.8,<6
+mss>=9,<11
+fastapi>=0.110,<1
+uvicorn>=0.29,<1
+websockets>=12,<17
+# FastAPI's TestClient crashes with opentelemetry-api 1.46.
 opentelemetry-api<1.46

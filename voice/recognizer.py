@@ -89,7 +89,7 @@ class Recognizer:
 def check_vocabulary():
     # A subprocess captures native C/C++ stderr as well as Python exceptions on Windows and POSIX.
     proc = subprocess.run([sys.executable, "-m", "voice.recognizer", "--probe"],
-                          cwd=ROOT, capture_output=True, text=True, errors="replace", timeout=120)
+                          cwd=ROOT, capture_output=True, text=True, errors="replace", timeout=120, check=False)
     if proc.returncode:
         raise RuntimeError(proc.stderr.strip() or "Vosk vocabulary probe failed")
     warnings = [line for line in proc.stderr.splitlines() if "Ignoring word missing in vocabulary" in line]

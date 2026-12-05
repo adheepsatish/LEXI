@@ -1864,3 +1864,7 @@ body {
 button:disabled{opacity:.5;cursor:not-allowed}
 .nav-tab:disabled { filter: grayscale(1); }
 .sigil{display:block;font-size:1.6rem}
+
+/* Keyboard users can jump past the header straight to the game. */
+.skip-link{position:absolute;left:8px;top:-48px;z-index:1000;padding:8px 14px;border-radius:8px;background:#0b1020;color:#fff;font-weight:700;text-decoration:none}
+.skip-link:focus{top:8px;outline:3px solid #38bdf8;outline-offset:2px}

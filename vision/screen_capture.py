@@ -81,7 +81,7 @@ def window_bounds(title):
         if not user.GetClientRect(handle, ctypes.byref(rect)) or not user.ClientToScreen(handle, ctypes.byref(point)):
             raise CalibrationError("Cannot read scrcpy client geometry")
         return Bounds(point.x, point.y, rect.right, rect.bottom)
-    result = subprocess.run(["xwininfo", "-name", title], capture_output=True, text=True, timeout=1)
+    result = subprocess.run(["xwininfo", "-name", title], capture_output=True, text=True, timeout=1, check=False)
     fields = ["Absolute upper-left X", "Absolute upper-left Y", "Width", "Height"]
     values = [re.search(rf"^\s*{name}:\s*(-?\d+)", result.stdout, re.M) for name in fields]
     if not all(values) or "Map State: IsViewable" not in result.stdout:
@@ -106,7 +106,7 @@ def pixel_rect(shape, region):
     if len(region) != 4 or not (0 <= region[0] < region[2] <= 1 and 0 <= region[1] < region[3] <= 1):
         raise CalibrationError(f"Invalid normalized ROI {region!r}")
     h, w = shape[:2]
-    x1, y1, x2, y2 = (round(v * dim) for v, dim in zip(region, (w, h, w, h)))
+    x1, y1, x2, y2 = (round(v * dim) for v, dim in zip(region, (w, h, w, h), strict=True))
     if x2 <= x1 or y2 <= y1:
         raise CalibrationError("Calibrated ROI is too small")
     return x1, y1, x2, y2

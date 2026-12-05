@@ -1,6 +1,7 @@
 """Live audio worker and streaming command router."""
 import argparse
 from collections import deque
+from contextlib import suppress
 from dataclasses import asdict, replace
 import logging
 import os
@@ -144,7 +145,7 @@ class VoiceService:
                         clause.append(word)
                 if clause:
                     endings.append(origin + clause[-1]["end"])
-            choices = list(zip(result.positions, result.commands))
+            choices = list(zip(result.positions, result.commands, strict=True))
             # A Vosk revision can insert an earlier clause. Realign the last
             # committed action before accepting the suffix of this hypothesis.
             def signature(cmd):
@@ -155,11 +156,10 @@ class VoiceService:
                     if pos >= self.last_position and signature(cmd) == self.last_command:
                         self.last_position = pos
                         break
-            for pos, cmd in choices:
+            for pos, parsed in choices:
                 if pos <= self.last_position:
                     continue
-                if pos < len(endings):
-                    cmd = replace(cmd, timestamp=endings[pos])
+                cmd = replace(parsed, timestamp=endings[pos]) if pos < len(endings) else parsed
                 self.last_position = pos
                 self.last_command = signature(cmd)
                 ui = isinstance(cmd, UiCommand)
@@ -266,10 +266,8 @@ def main():
             while service.listening:
                 # Standalone voice diagnostic consumes commands without device input.
                 from queue import Empty
-                try:
+                with suppress(Empty):
                     queue.get(timeout=.25)
-                except Empty:
-                    pass
         except KeyboardInterrupt:
             pass
         finally:

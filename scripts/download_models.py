@@ -25,7 +25,8 @@ def download(name, models):
         archive = folder / "model.zip"
         url = f"https://alphacephei.com/vosk/models/{name}.zip"
         print(f"Downloading {url}")
-        with urllib.request.urlopen(url, timeout=90) as source, archive.open("wb") as output:
+        # The URL is a fixed https:// constant, never user input (bandit B310 is a false positive).
+        with urllib.request.urlopen(url, timeout=90) as source, archive.open("wb") as output:  # noqa: S310  # nosec B310
             shutil.copyfileobj(source, output)
         with zipfile.ZipFile(archive) as z:
             for info in z.infolist():

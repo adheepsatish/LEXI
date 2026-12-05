@@ -61,11 +61,10 @@ class Parser:
     def normalize(self, text):
         text = re.sub(r"\b2v2\b", "two versus two", text.lower())
         tokens = re.findall(r"\[unk\]|[\w']+", text)
-        digits = "zero one two three four five six seven eight".split()
+        digits = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight"]
         normalized = []
-        for word in tokens:
-            if len(word) == 1 and word in "12345678":
-                word = digits[int(word)]
+        for raw in tokens:
+            word = digits[int(raw)] if len(raw) == 1 and raw in "12345678" else raw
             if len(word) >= 6 and word not in self.words and word not in self.controls and word not in self.separators:
                 hits = process.extract(word, self.fuzzy_words, scorer=fuzz.ratio, limit=2)
                 if hits and hits[0][1] >= 85 and (len(hits) == 1 or hits[0][1] - hits[1][1] > 5):

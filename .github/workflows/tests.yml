@@ -1,17 +1,25 @@
 name: LEXI offline tests
 on: [push, pull_request]
+permissions:
+  contents: read
 jobs:
   test:
     strategy:
+      fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
+        python-version: ['3.10', '3.12']
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: ${{ matrix.python-version }}
           cache: pip
-      - run: python -m pip install -r requirements.txt
-      - run: python -m pytest -q
-      - run: python main.py
+      - run: python -m pip install -r requirements-dev.txt
+      - name: Lint and security rules
+        run: python -m ruff check .
+      - name: Tests (real-model tests skip without weights)
+        run: python -m pytest -q -rs
+      - name: End-to-end mock demo
+        run: python main.py

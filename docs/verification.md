@@ -20,7 +20,9 @@ Python package directories also contain __init__.py. The supplied HTML and CSS w
 
 ## Commands exercised
 
-On this Windows machine, the default pytest run reported **116 passed, 1 skipped**. The only skip was `tests/test_frontend_browser.py::test_mobile_arena_controller_and_overlay` because LEXI_BROWSER was unset. With LEXI_BROWSER set to the installed Chrome executable, **117 passed, zero skipped**. The Vosk model was present in both runs. Chrome exercised /play at 375 px, including disabled tabs, grouped rejections, elixir regeneration and queued-to-terminal feedback. The Android tests used synthetic frames and fake taps. Linux execution is pending.
+On this Windows machine, the default pytest run reported **116 passed, 1 skipped**. The only skip was `tests/test_frontend_browser.py::test_mobile_arena_controller_and_overlay` because LEXI_BROWSER was unset. With LEXI_BROWSER set to the installed Chrome executable, **117 passed, zero skipped**. The Vosk model was present in both runs. Chrome exercised /play at 375 px, including disabled tabs, grouped rejections, elixir regeneration and queued-to-terminal feedback. The Android tests used synthetic frames and fake taps.
+
+After the submission hardening (security tests, lint fixes), a Linux run on Python 3.10 with the Vosk model reported **126 passed, 1 skipped** (the Chrome test, LEXI_BROWSER unset), `ruff check .` reported no findings, and `--check-vocab` verified all 124 grammar tokens.
 
 Commands below use the project Python interpreter. The development environment used Windows, Python 3.14, and a virtual environment created with `python -m venv --system-site-packages .venv` to reuse installed offline-runtime libraries.
 
@@ -56,6 +58,6 @@ The two audio measurements use an independent final Vosk alignment of the same W
 
 ADB and scrcpy were installed on Windows. Both the CLI and the running console returned an empty device list. Live phone data requires an authorized device; preview can be checked before capturing the private calibration references.
 
-Android USB dispatch, actual game frame accuracy, live mirror refresh intervals, human speech accuracy, enrolled-speaker performance and physical end-to-end latency require a hardware session. No Android input was sent during verification. The Linux CI job is configured; this machine has no installed WSL distribution, Docker or Podman runtime.
+Android USB dispatch, actual game frame accuracy, live mirror refresh intervals, human speech accuracy, enrolled-speaker performance and physical end-to-end latency require a hardware session. No Android input was sent during verification. The CI workflow runs ruff and the suite on Ubuntu and Windows with Python 3.10 and 3.12.
 
 Local feature branches carry the team modules into main. A hosted pull request needs a configured remote repository. The checkout began without Git metadata or a remote.

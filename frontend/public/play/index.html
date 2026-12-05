@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="/play/play.css" />
 <link rel="stylesheet" href="/play/intro.css" /></head>
 <body>
+  <a class="skip-link" href="#screen-stage">Skip to game screen</a>
   <div id="app" class="app-shell">
     <!-- Persistent Top Header Bar -->
     <header class="top-bar" aria-label="Player status and voice controls">
@@ -89,7 +90,7 @@
     </section>
 
     <!-- Main Screen Viewport -->
-    <main class="screen-stage" id="screen-stage">
+    <main class="screen-stage" id="screen-stage" tabindex="-1">
       <!-- SCREEN 1: LOBBY -->
       <section class="screen is-active" id="screen-lobby" data-screen="lobby" aria-label="Lobby">
         <div class="arena-hero-banner">
